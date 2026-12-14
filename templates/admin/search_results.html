@@ -1,0 +1,45 @@
+{% extends "admin/dashboard_base.html" %}
+{% load store_extras %}
+
+{% block bodyclass %}page-search{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Search</span>
+            <h1>{% if query %}Results for “{{ query }}”{% else %}Search the dashboard{% endif %}</h1>
+            <p>{% if query %}{{ result_count }} matching record(s) across orders, products and messages.{% else %}Use the search box above to find orders, products or messages.{% endif %}</p>
+        </div>
+    </header>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Orders</h2><p>Matching references and customers</p></div><a class="dash-link" href="{{ links.orders }}">All orders <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+            {% if results.orders %}
+            <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>
+            {% for order in results.orders %}<tr><td><a href="{% url 'admin:store_order_change' order.pk %}">{{ order.reference }}</a></td><td>{{ order.full_name }}</td><td>MK {{ order.total|mwk }}</td><td>{% include "admin/includes/status_badge.html" with status_key=order.status label=order.get_status_display %}</td></tr>{% endfor %}
+            </tbody></table></div>
+            {% else %}<p class="dash-empty">No matching orders.</p>{% endif %}
+        </article>
+
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Products</h2><p>Matching catalogue items</p></div><a class="dash-link" href="{{ links.products }}">All products <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+            {% if results.products %}
+            <ul class="dash-list dash-list-rich">
+            {% for product in results.products %}<li><a href="{% url 'admin:store_product_change' product.pk %}">{{ product.name }}</a><span class="dash-stock">MK {{ product.price|mwk }} · {{ product.stock }} in stock</span></li>{% endfor %}
+            </ul>
+            {% else %}<p class="dash-empty">No matching products.</p>{% endif %}
+        </article>
+    </section>
+
+    <article class="dash-panel">
+        <header class="dash-panel-head"><div><h2>Messages</h2><p>Matching customer enquiries</p></div><a class="dash-link" href="{{ links.messages }}">All messages <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+        {% if results.messages %}
+        <ul class="dash-list dash-list-rich">
+        {% for message in results.messages %}<li><a href="{% url 'admin:store_contactmessage_change' message.pk %}">{{ message.subject }}</a><span class="dash-stock">{{ message.name }} · {{ message.created|date:"d M Y" }}</span></li>{% endfor %}
+        </ul>
+        {% else %}<p class="dash-empty">No matching messages.</p>{% endif %}
+    </article>
+</div>
+{% endblock %}

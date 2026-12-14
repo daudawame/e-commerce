@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}{{ title }} | Malandula Enterprise{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative"><h1>{{ title }}</h1><p>Delivery fees depend on the area you choose.</p></div>
+</section>
+<section class="section">
+    <div class="container">
+        <div class="col-lg-8 mx-auto">
+            <div class="form-card reveal">
+                <form method="post" class="form-grid" novalidate>
+                    {% csrf_token %}
+                    {% include 'store/includes/form_errors.html' with form=form %}
+                    {% for field in form %}
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field|a11y }}
+                        {% if field.errors %}<div class="field-error" id="error-{{ field.name }}">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="col-12 quick-actions">
+                        <button type="submit" class="btn btn-honey btn-lg btn-touch">Save Address</button>
+                        <a class="btn btn-outline-forest btn-lg btn-touch" href="{% url 'store:profile' %}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

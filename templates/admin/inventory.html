@@ -1,0 +1,52 @@
+{% extends "admin/dashboard_base.html" %}
+{% load store_extras %}
+
+{% block bodyclass %}page-inventory{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Stock control</span>
+            <h1>Inventory management</h1>
+            <p>Stock levels are read directly from the product catalogue. Edit a product to adjust its quantity.</p>
+        </div>
+        <a class="dash-btn dash-btn-primary" href="{{ links.export_products }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Export catalogue</a>
+    </header>
+
+    <section class="dash-stats dash-stats-four" aria-label="Inventory summary">
+        {% include "admin/includes/stat_card.html" with tone='blue' label='In stock' value=in_stock icon='fa-check-circle' note='More than 5 units' %}
+        {% include "admin/includes/stat_card.html" with tone='orange' label='Low stock' value=low_stock icon='fa-triangle-exclamation' note='1 to 5 units' %}
+        {% include "admin/includes/stat_card.html" with tone='grey' label='Out of stock' value=out_of_stock icon='fa-circle-xmark' note='Zero units available' %}
+        {% include "admin/includes/stat_card.html" with tone='purple' label='Total products' value=total_products icon='fa-box-open' note='Active and hidden' %}
+    </section>
+
+    <article class="dash-panel">
+        <header class="dash-panel-head">
+            <div><h2>Product stock</h2><p>Sorted by lowest quantity first</p></div>
+            <a class="dash-link" href="{{ links.add_product }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add product</a>
+        </header>
+        {% if inventory_products %}
+        <div class="dash-table-wrap"><table class="dash-table">
+            <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for product in inventory_products %}
+            <tr>
+                <td><a class="dash-product" href="{{ product.get_absolute_url }}"><img src="{{ product.image_url }}" alt="" loading="lazy"><span>{{ product.name }}</span></a></td>
+                <td>{{ product.category.name }}</td>
+                <td>MK {{ product.price|mwk }}</td>
+                <td><strong>{{ product.stock }}</strong></td>
+                <td>
+                    {% if product.stock == 0 %}<span class="dash-pill dash-pill-out">Out of stock</span>
+                    {% elif product.stock <= 5 %}<span class="dash-pill dash-pill-pending">Low stock</span>
+                    {% else %}<span class="dash-pill dash-pill-delivered">In stock</span>{% endif %}
+                </td>
+                <td><a class="dash-link" href="{% url 'admin:store_product_change' product.pk %}">Edit</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}<p class="dash-empty">No products in the catalogue yet.</p>{% endif %}
+    </article>
+</div>
+{% endblock %}

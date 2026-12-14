@@ -1,0 +1,59 @@
+{% extends "admin/dashboard_base.html" %}
+{% load store_extras %}
+
+{% block bodyclass %}page-reports{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Insights</span>
+            <h1>Reports and analytics</h1>
+            <p>Business performance and order health, calculated from live database records.</p>
+        </div>
+        <div class="dash-page-head-actions">
+            <a class="dash-btn dash-btn-ghost" href="{{ links.export_orders }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Orders CSV</a>
+            <a class="dash-btn dash-btn-primary" href="{{ links.export_products }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Products CSV</a>
+        </div>
+    </header>
+
+    <section class="dash-panel dash-performance-panel">
+        <header class="dash-panel-head"><div><h2>Business performance</h2><p>Live totals across the whole shop</p></div></header>
+        <div class="dash-performance-grid">
+            <div><span>Total products</span><strong>{{ total_products }}</strong></div>
+            <div><span>Total orders</span><strong>{{ total_orders }}</strong></div>
+            <div><span>Monthly revenue</span><strong>MK {{ monthly_revenue|mwk }}</strong></div>
+            <div><span>Best-selling product</span><strong>{% firstof best_seller.name "No sales yet" %}</strong></div>
+            <div><span>Honey products sold</span><strong>{{ honey_units }} units</strong></div>
+        </div>
+    </section>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Order status analytics</h2><p>All orders by current status</p></div><label class="dash-select"><span class="visually-hidden">Status period</span><select id="statusRange" aria-label="Order status period"><option value="all" selected>All time</option><option value="today">Today</option><option value="month">This month</option></select><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></label></header>
+            <div class="dash-status-layout">
+                <div class="dash-chart-box dash-chart-box-doughnut"><canvas id="statusChart" aria-label="Order status doughnut chart" role="img"></canvas><p class="dash-chart-fallback">Chart unavailable offline.</p></div>
+                <ul class="dash-status-legend">
+                    <li><span class="dash-status-dot dash-dot-pending"></span><span>Pending</span><strong data-status-count="pending">{{ status_all.pending }}</strong></li>
+                    <li><span class="dash-status-dot dash-dot-processing"></span><span>Processing</span><strong data-status-count="processing">{{ status_all.processing }}</strong></li>
+                    <li><span class="dash-status-dot dash-dot-complete"></span><span>Completed</span><strong data-status-count="completed">{{ status_all.completed }}</strong></li>
+                    <li><span class="dash-status-dot dash-dot-cancelled"></span><span>Cancelled</span><strong data-status-count="cancelled">{{ status_all.cancelled }}</strong></li>
+                </ul>
+            </div>
+        </article>
+
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Top selling products</h2><p>Ranked by units sold</p></div><a class="dash-link" href="{{ links.products }}">View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+            {% if top_products %}
+            <div class="dash-table-wrap"><table class="dash-table">
+                <thead><tr><th>Product</th><th>Units sold</th><th>Sales value</th></tr></thead>
+                <tbody>{% for product in top_products %}
+                <tr><td><a class="dash-product" href="{{ product.url }}"><img src="{{ product.image }}" alt="" loading="lazy"><span>{{ product.name }}</span></a></td><td>{{ product.units_sold }}</td><td>MK {{ product.sales_value|mwk }}</td></tr>
+                {% endfor %}</tbody>
+            </table></div>
+            {% else %}<p class="dash-empty">No sales recorded yet.</p>{% endif %}
+        </article>
+    </section>
+</div>
+{{ chart_data|json_script:"malandula-dashboard-data" }}
+{% endblock %}

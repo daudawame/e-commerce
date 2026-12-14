@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}My Orders | Malandula Enterprise{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative"><h1>My orders</h1><p>Review past orders and their current progress.</p></div>
+</section>
+<section class="section">
+    <div class="container">
+        {% for order in page_obj %}
+        <div class="order-card reveal">
+            <div class="section-title-row">
+                <div>
+                    <h2 class="h5 mb-1">{{ order.reference }}</h2>
+                    <small class="text-muted">{{ order.created_at|date:"j F Y, H:i" }} · {{ order.item_count }} item{{ order.item_count|pluralize }}</small>
+                </div>
+                <span class="status-pill {% if order.status == 'delivered' %}status-success{% elif order.status == 'cancelled' %}status-danger{% else %}status-warning{% endif %}">{{ order.get_status_display }}</span>
+            </div>
+            <p class="mb-1"><strong>MK {{ order.total|mwk }}</strong> · {{ order.get_payment_method_display }}</p>
+            <div class="quick-actions">
+                <a class="btn btn-outline-forest btn-touch" href="{% url 'store:order_detail' order.reference %}">View details</a>
+                <a class="btn btn-outline-forest btn-touch" href="{% url 'store:contact' %}?order={{ order.reference }}">Ask a question</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state reveal">
+            <div class="empty-icon"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></div>
+            <h2>No orders yet</h2>
+            <p>When you place an order while logged in, it will appear here.</p>
+            <a class="btn btn-honey btn-lg" href="{% url 'store:shop' %}">Start Shopping</a>
+        </div>
+        {% endfor %}
+
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4" aria-label="Order history pages">
+            <ul class="pagination justify-content-center flex-wrap">
+                {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

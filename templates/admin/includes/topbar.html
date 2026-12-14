@@ -1,0 +1,62 @@
+<header class="admin-topbar">
+    <button class="admin-icon-btn admin-sidebar-toggle" type="button" data-sidebar-toggle aria-label="Toggle navigation">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+
+    <div class="admin-topbar-title">
+        <span>Malandula administration</span>
+        <h1>{% firstof page_title admin_page_title "Dashboard" %}</h1>
+    </div>
+
+    <form class="admin-search" method="get" action="{{ admin_links.search }}" role="search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="q" placeholder="Search orders, products, messages..." aria-label="Search dashboard" value="{{ query|default:'' }}">
+        <kbd>/</kbd>
+    </form>
+
+    <div class="admin-topbar-actions">
+        <div class="dropdown">
+            <button class="admin-icon-btn admin-notify" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                {% if admin_unread_messages or admin_low_stock_count %}<span class="admin-notify-dot"></span>{% endif %}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end admin-dropdown">
+                <div class="admin-dropdown-head">Notifications</div>
+                <a class="dropdown-item" href="{{ admin_links.messages }}">
+                    <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                    <span>Unread messages</span><strong>{{ admin_unread_messages|default:0 }}</strong>
+                </a>
+                <a class="dropdown-item" href="{{ admin_links.inventory }}">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <span>Low stock items</span><strong>{{ admin_low_stock_count|default:0 }}</strong>
+                </a>
+                <a class="dropdown-item" href="{{ admin_links.orders }}">
+                    <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                    <span>Pending orders</span><strong>{{ admin_pending_orders|default:0 }}</strong>
+                </a>
+            </div>
+        </div>
+
+        <div class="dropdown">
+            <button class="admin-profile" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="admin-avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.username|first|upper }}</span>
+                <span class="admin-profile-text">
+                    <strong>{% firstof request.user.first_name request.user.username %}</strong>
+                    <small>Administrator</small>
+                </span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end admin-dropdown">
+                <div class="admin-dropdown-head">
+                    <strong>{% firstof request.user.get_full_name request.user.username %}</strong>
+                    <small>{{ request.user.email|default:"No email on file" }}</small>
+                </div>
+                <a class="dropdown-item" href="{{ admin_links.settings }}"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> Account settings</a>
+                <a class="dropdown-item" href="{{ admin_links.password_change }}"><i class="fa-solid fa-key" aria-hidden="true"></i> Change password</a>
+                <a class="dropdown-item" href="{{ admin_links.shop }}" target="_blank" rel="noopener"><i class="fa-solid fa-store" aria-hidden="true"></i> View shop</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="{{ admin_links.logout }}"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout</a>
+            </div>
+        </div>
+    </div>
+</header>

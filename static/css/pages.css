@@ -1,0 +1,330 @@
+/* =========================================================
+   Services and contact page sections
+   ========================================================= */
+
+/* Services page */
+.services-intro-section {
+    padding-bottom: 30px;
+    background: #fff;
+}
+
+.service-detail-section {
+    padding-top: 40px;
+    background: #fff;
+}
+
+.service-detail-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    padding: 50px 0;
+    border-bottom: 1px solid rgba(22, 75, 40, 0.1);
+}
+
+.service-detail-row:last-child {
+    border-bottom: none;
+}
+
+.service-detail-row-reverse .service-detail-media {
+    order: 2;
+}
+
+.service-detail-media {
+    position: relative;
+}
+
+.service-detail-media img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 22px;
+    box-shadow: var(--shadow-md);
+    display: block;
+}
+
+.service-detail-number {
+    position: absolute;
+    top: -18px;
+    right: -12px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--forest);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-head);
+    font-size: 1.7rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+}
+
+.service-detail-content .section-eyebrow {
+    margin-bottom: 10px;
+}
+
+.service-detail-icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    background: var(--cream);
+    color: var(--gold-dark);
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+}
+
+.service-detail-content h2 {
+    margin-bottom: 14px;
+    font-size: clamp(1.8rem, 2.8vw, 2.45rem);
+}
+
+.service-detail-content > p {
+    font-size: 0.87rem;
+    line-height: 1.8;
+}
+
+.service-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    margin: 20px 0 26px;
+    padding: 0;
+    list-style: none;
+}
+
+.service-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.77rem;
+    line-height: 1.5;
+    color: var(--forest);
+}
+
+.service-list i {
+    margin-top: 4px;
+    font-size: 0.62rem;
+    color: var(--gold-dark);
+}
+
+.process-section {
+    background: var(--cream-soft);
+}
+
+.process-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.process-step {
+    position: relative;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.process-step:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.process-number {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 700;
+    color: rgba(22, 75, 40, 0.1);
+}
+
+.process-icon {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 16px;
+    border-radius: 13px;
+    background: var(--cream);
+    color: var(--gold-dark);
+    display: grid;
+    place-items: center;
+    font-size: 1.05rem;
+}
+
+.process-step h3 {
+    margin-bottom: 6px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.process-step p {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+/* Contact page */
+.contact-page-section {
+    background: var(--cream-soft);
+}
+
+.contact-methods {
+    margin-bottom: 40px;
+}
+
+.contact-method {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    text-decoration: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.contact-method:hover {
+    transform: translateY(-5px);
+    border-color: rgba(245, 169, 0, 0.5);
+    box-shadow: var(--shadow-md);
+}
+
+.contact-method-icon {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: var(--cream);
+    color: var(--forest);
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+}
+
+.contact-method-icon.whatsapp {
+    background: #e8f8ee;
+    color: #1faa53;
+}
+
+.contact-method-label {
+    margin-bottom: 5px;
+    font-size: 0.61rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+}
+
+.contact-method strong {
+    margin-bottom: 4px;
+    font-family: var(--font-head);
+    font-size: 1.2rem;
+    color: var(--forest);
+}
+
+.contact-method small {
+    font-size: 0.72rem;
+    color: var(--muted);
+}
+
+.contact-form-page {
+    height: auto;
+}
+
+.contact-side-card {
+    margin-bottom: 18px;
+    padding: 30px;
+    background: var(--forest);
+    border-radius: 22px;
+    color: #fff;
+}
+
+.contact-side-card h2 {
+    margin-bottom: 10px;
+    font-size: 1.45rem;
+    color: #fff;
+}
+
+.contact-side-card > p {
+    margin-bottom: 20px;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.contact-side-list {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.contact-side-list > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.contact-side-list i {
+    width: 16px;
+    margin-top: 3px;
+    color: var(--gold);
+}
+
+.contact-side-list strong {
+    display: block;
+    font-size: 0.77rem;
+    color: #fff;
+}
+
+.contact-side-list a {
+    color: var(--gold);
+    text-decoration: none;
+}
+
+.map-card {
+    height: 280px;
+    border: 1px solid rgba(22, 75, 40, 0.12);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.map-card iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.faq-section {
+    background: #fff;
+}
+
+.faq-accordion .accordion-item {
+    margin-bottom: 12px;
+    border-radius: 14px !important;
+}
+
+.faq-accordion .accordion-button {
+    padding: 18px 20px;
+    font-size: 0.86rem;
+}
+
+.faq-accordion .accordion-body {
+    padding: 0 20px 18px;
+    font-size: 0.8rem;
+    line-height: 1.75;
+}

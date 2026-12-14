@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}{{ product.name }} | Malandula Enterprise{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.description|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ product.name }}{% endblock %}
+{% block og_description %}{{ product.short_description|default:product.description|truncatechars:155 }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_image %}{{ og_image_url }}{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/shop.css' %}">
+<link rel="stylesheet" href="{% static 'css/advanced.css' %}">
+{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">{{ product_schema|jsonld }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-bar">
+    <div class="container">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <a href="{% url 'store:shop' %}">Shop</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">{{ product.name }}</span>
+        </nav>
+    </div>
+</div>
+
+<section class="section product-detail-section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-6">
+                <div class="product-gallery reveal">
+                    <div class="product-gallery-main">
+                        <img src="{{ product.image_url }}"
+                             {% if product.image_srcset %}srcset="{{ product.image_srcset }}" sizes="{{ product.image_sizes }}"{% endif %}
+                             {% if product.image_width %}width="{{ product.image_width }}" height="{{ product.image_height }}"{% endif %}
+                             alt="{{ product.name }}" class="img-fluid" fetchpriority="high" decoding="async">
+                        {% if product.on_offer %}
+                        <span class="product-offer">{% if product.discount_percentage %}{{ product.discount_percentage }}% OFF{% else %}Special offer{% endif %}</span>
+                        {% elif product.is_featured %}<span class="product-badge">Best Seller</span>{% endif %}
+                    </div>
+                    <div class="product-gallery-notes">
+                        <span><i class="fa-solid fa-leaf" aria-hidden="true"></i> Natural product</span>
+                        <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ business_location }}</span>
+                        <span><i class="fa-solid fa-box" aria-hidden="true"></i> Carefully packed</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="product-info reveal">
+                    <a class="product-category-pill" href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+                    <h1>{{ product.name }}</h1>
+                    {% if review_stats.count %}
+                    <div class="product-rating" aria-label="Average customer rating {{ review_stats.average|floatformat:1 }} out of 5 from {{ review_stats.count }} approved review{{ review_stats.count|pluralize }}">
+                        <span class="review-stars" aria-hidden="true">
+                            {% for star in "12345"|make_list %}<i class="{% if forloop.counter <= review_stats.average %}fa-solid{% else %}fa-regular{% endif %} fa-star"></i>{% endfor %}
+                        </span>
+                        <span>{{ review_stats.average|floatformat:1 }}/5 · {{ review_stats.count }} customer review{{ review_stats.count|pluralize }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="product-price-large">
+                        <span class="price-currency">MK</span> {{ product.display_price|mwk }}
+                        {% if product.on_offer %}<span class="price-old">MK {{ product.price|mwk }}</span>{% endif %}
+                        {% if product.unit %}<small>/ {{ product.unit }}</small>{% endif %}
+                    </div>
+                    {% if product.active_promotion %}
+                    <p class="promo-tag"><i class="fa-solid fa-tags" aria-hidden="true"></i> {{ product.active_promotion.name }} · ends {{ product.active_promotion.ends_at|date:"j M Y, H:i" }}</p>
+                    {% endif %}
+
+                    <p class="product-lead">{{ product.short_description }}</p>
+
+                    <div class="product-availability {% if product.in_stock %}in-stock{% else %}out-stock{% endif %}">
+                        <i class="fa-solid {% if product.in_stock %}fa-circle-check{% else %}fa-circle-xmark{% endif %}" aria-hidden="true"></i>
+                        {% if product.in_stock %}
+                            In stock{% if product.stock <= 10 %} — only {{ product.stock }} left{% endif %}
+                        {% else %}
+                            Currently out of stock
+                        {% endif %}
+                    </div>
+
+                    <div class="product-description">
+                        {{ product.description|linebreaks }}
+                    </div>
+
+                    {% if product.specification_list %}
+                    <div class="info-card mt-3">
+                        <h2>Specifications</h2>
+                        <ul class="check-list mb-0">
+                            {% for specification in product.specification_list %}
+                            <li><i class="fa-solid fa-check" aria-hidden="true"></i> {{ specification }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <div class="product-actions mt-3">
+                        {% if request.user.is_authenticated %}
+                        <form method="post" action="{% url 'store:wishlist_add' product.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="product-action-btn {% if in_wishlist %}is-active{% endif %}">
+                                <i class="{% if in_wishlist %}fa-solid{% else %}fa-regular{% endif %} fa-heart" aria-hidden="true"></i>
+                                {% if in_wishlist %}Saved{% else %}Save to wishlist{% endif %}
+                            </button>
+                        </form>
+                        {% else %}
+                        <a class="product-action-btn" href="{% url 'store:login' %}?next={{ request.get_full_path|urlencode }}"><i class="fa-regular fa-heart" aria-hidden="true"></i> Save to wishlist</a>
+                        {% endif %}
+                        <form method="post" action="{% url 'store:compare_add' product.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="product-action-btn {% if in_compare %}is-active{% endif %}">
+                                <i class="fa-solid fa-code-compare" aria-hidden="true"></i> {% if in_compare %}Added to compare{% else %}Add to compare{% endif %}
+                            </button>
+                        </form>
+                        <a class="product-action-btn" href="{% url 'store:contact' %}?product={{ product.id }}"><i class="fa-regular fa-envelope" aria-hidden="true"></i> Ask a question</a>
+                    </div>
+
+                    <form method="post" action="{% url 'store:cart_add' product.id %}" class="product-buy-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="override" value="true">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <div class="buy-row">
+                            <div class="quantity-control" data-quantity>
+                                <button type="button" class="qty-btn" data-qty-minus aria-label="Decrease quantity"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                                <input type="number" name="quantity" value="1" min="1" max="{% if product.stock > 0 %}{{ product.stock }}{% else %}1{% endif %}" aria-label="Quantity" data-qty-input>
+                                <button type="button" class="qty-btn" data-qty-plus aria-label="Increase quantity"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                            </div>
+                            <button type="submit" class="btn btn-forest btn-lg flex-grow-1" {% if not product.in_stock %}disabled{% endif %}>
+                                <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> Add to Cart
+                            </button>
+                        </div>
+                        <button type="submit" name="buy_now" value="1" class="btn btn-honey btn-lg w-100 mt-3" {% if not product.in_stock %}disabled{% endif %}>
+                            Buy Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </form>
+
+                    <div class="product-meta">
+                        <div><span>Category</span><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></div>
+                        <div><span>Unit</span><strong>{{ product.unit|default:"Each" }}</strong></div>
+                        <div><span>Availability</span><strong>{% if product.in_stock %}Available{% else %}Out of stock{% endif %}</strong></div>
+                    </div>
+
+                    <div class="product-help">
+                        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                        <p>Need help or buying in bulk? <a href="{{ business_whatsapp_url }}" target="_blank" rel="noopener">Chat with us on WhatsApp</a> or call <a href="tel:{{ business_phone|cut:' ' }}">{{ business_phone }}</a>.</p>
+                    </div>
+
+                    <div class="share-links">
+                        <a href="https://wa.me/?text={{ share_url|urlencode }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Share</a>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode }}" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i> Facebook</a>
+                        <button type="button" class="product-action-btn" data-copy-link="{{ share_url }}"><i class="fa-solid fa-link" aria-hidden="true"></i> Copy link</button>
+                    </div>
+                    <p class="field-hint" id="copy-link-status" role="status" aria-live="polite"></p>
+
+                    <div class="accordion product-accordion" id="productAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#deliveryInfo" aria-expanded="true" aria-controls="deliveryInfo">
+                                    Delivery, pickup &amp; bulk orders
+                                </button>
+                            </h2>
+                            <div id="deliveryInfo" class="accordion-collapse collapse show" data-bs-parent="#productAccordion">
+                                <div class="accordion-body">
+                                    Delivery charges are chosen from admin-managed areas at checkout. See <a href="{% url 'store:delivery_info' %}">delivery areas and charges</a>. For larger quantities, <a href="{% url 'store:bulk_enquiry' %}">request a bulk quote</a>.
+                                </div>
+                            </div>
+                        </div>
+                        {% if product.specification_list %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#specInfo" aria-expanded="false" aria-controls="specInfo">
+                                    Specifications
+                                </button>
+                            </h2>
+                            <div id="specInfo" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+                                <div class="accordion-body">
+                                    <ul class="mb-0">{% for specification in product.specification_list %}<li>{{ specification }}</li>{% endfor %}</ul>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section related-section">
+    <div class="container">
+        <div class="info-card reveal">
+            <div class="section-title-row">
+                <h2>Customer reviews</h2>
+                {% if review_stats.count %}<span class="status-pill">{{ review_stats.count }} approved</span>{% endif %}
+            </div>
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="section-title-row">
+                    <strong>{{ review.title|default:review.product.name }}</strong>
+                    <span class="review-stars" aria-label="{{ review.rating }} out of 5">
+                        {% for star in "12345"|make_list %}<i class="{% if forloop.counter <= review.rating %}fa-solid{% else %}fa-regular{% endif %} fa-star" aria-hidden="true"></i>{% endfor %}
+                    </span>
+                </div>
+                <p class="mb-1">{{ review.body|linebreaksbr }}</p>
+                <small class="text-muted">{{ review.user.get_username }} · {{ review.created_at|date:"j F Y" }}</small>
+            </div>
+            {% empty %}
+            <p class="text-muted mb-0">No approved customer reviews for this product yet.</p>
+            {% endfor %}
+
+            {% if can_review %}
+            <div class="form-card mt-4">
+                <h3>Write a review</h3>
+                <form method="post" action="{% url 'store:product_review' product.id %}" class="form-grid" novalidate>
+                    {% csrf_token %}
+                    {% include 'store/includes/form_errors.html' with form=review_form %}
+                    {% for field in review_form %}
+                    <div class="col-12">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field|a11y }}
+                        {% if field.errors %}<div class="field-error" id="error-{{ field.name }}">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="col-12"><button type="submit" class="btn btn-forest btn-touch">Submit Review</button></div>
+                </form>
+                <p class="field-hint mb-0">Reviews are shown only after our team approves them.</p>
+            </div>
+            {% elif not request.user.is_authenticated %}
+            <p class="field-hint mt-3 mb-0"><a href="{% url 'store:login' %}?next={{ request.get_full_path|urlencode }}">Log in</a> to review a product you have purchased.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% if related_products %}
+<section class="section related-section">
+    <div class="container">
+        <div class="section-head center reveal">
+            <p class="section-eyebrow"><span></span> You may also like <span></span></p>
+            <h2>More from {{ product.category.name }}</h2>
+        </div>
+        <div class="row g-4">
+            {% for related in related_products %}
+            <div class="col-12 col-sm-6 col-lg-3 reveal">
+                {% include 'store/includes/product_card.html' with product=related %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('click', function (event) {
+    const button = event.target.closest('[data-copy-link]');
+    if (!button) return;
+    const status = document.getElementById('copy-link-status');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(button.dataset.copyLink).then(function () {
+            status.textContent = 'Product link copied.';
+        }).catch(function () { status.textContent = 'Copy the address from your browser.'; });
+    } else {
+        status.textContent = 'Copy the address from your browser.';
+    }
+});
+</script>
+{% endblock %}

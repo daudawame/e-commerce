@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164B28">
+    <title>Offline | Malandula Enterprise</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/logo-mark.svg' %}">
+    <style>
+        body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#FBF6EC;color:#2C1E16;text-align:center;padding:3rem 1.25rem}
+        .box{max-width:34rem;margin:auto;background:#fff;border-radius:1rem;padding:2rem;box-shadow:0 10px 30px rgba(22,75,40,.12)}
+        h1{color:#164B28}.btn{display:inline-block;background:#164B28;color:#fff;text-decoration:none;border-radius:.7rem;padding:.9rem 1.2rem;margin-top:1rem}
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>You are offline</h1>
+        <p>Reconnect to browse products, check live prices, track an order or place a new order.</p>
+        <a class="btn" href="{% url 'store:home' %}">Try again</a>
+    </div>
+</body>
+</html>

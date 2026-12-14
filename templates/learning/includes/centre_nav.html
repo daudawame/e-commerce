@@ -1,0 +1,18 @@
+<nav class="learning-centre-nav" aria-label="Learning Centre navigation">
+    <div class="container learning-centre-nav-inner">
+        <a class="learning-centre-brand" href="{% url 'learning:home' %}">
+            <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+            <span>Learning Centre</span>
+        </a>
+        <div class="learning-centre-links">
+            <a class="{% if request.resolver_match.url_name == 'home' %}is-active{% endif %}" href="{% url 'learning:home' %}">Learning Home</a>
+            <a class="{% if request.resolver_match.url_name == 'materials' or request.resolver_match.url_name == 'articles' or request.resolver_match.url_name == 'article_detail' or request.resolver_match.url_name == 'category' %}is-active{% endif %}" href="{% url 'learning:materials' %}">Learning Materials</a>
+            <a class="{% if request.resolver_match.url_name == 'tutorials' %}is-active{% endif %}" href="{% url 'learning:tutorials' %}">Tutorials</a>
+            <a href="{% url 'videos:home' %}">Educational Videos</a>
+            <a class="{% if request.resolver_match.url_name == 'programmes' or request.resolver_match.url_name == 'programme_detail' %}is-active{% endif %}" href="{% url 'learning:programmes' %}">Training Programmes</a>
+            <a class="{% if request.resolver_match.url_name == 'book' or request.resolver_match.url_name == 'booking_confirmation' %}is-active{% endif %}" href="{% url 'learning:book' %}">Book a Session</a>
+            <a class="{% if request.resolver_match.url_name == 'booking_status' %}is-active{% endif %}" href="{% url 'learning:booking_status' %}">My Bookings</a>
+            <a class="{% if request.resolver_match.url_name == 'faq' %}is-active{% endif %}" href="{% url 'learning:faq' %}">FAQs</a>
+        </div>
+    </div>
+</nav>

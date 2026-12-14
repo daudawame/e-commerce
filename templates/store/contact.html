@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us | Malandula Enterprise{% endblock %}
+{% block meta_description %}Contact Malandula Enterprise and General Supplies at Dwangwa Trading Centre, Malawi. Call 0999 324 743 or send us a message about honey and beekeeping supplies.{% endblock %}
+{% block og_title %}Contact Malandula Enterprise{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Contact</span>
+        </nav>
+        <h1>Contact Us</h1>
+        <p>We are always happy to talk honey, bees and supplies.</p>
+    </div>
+</section>
+
+<section class="section contact-page-section">
+    <div class="container">
+        <div class="row g-4 contact-methods">
+            <div class="col-md-4 reveal">
+                <a class="contact-method" href="tel:{{ business_phone|cut:' ' }}">
+                    <span class="contact-method-icon"><i class="fa-solid fa-phone" aria-hidden="true"></i></span>
+                    <span class="contact-method-label">Call or SMS</span>
+                    <strong>{{ business_phone }}</strong>
+                    <small>{{ business.opening_hours|default:"Mon–Sat, 7:00 AM – 6:00 PM" }}</small>
+                </a>
+            </div>
+            <div class="col-md-4 reveal">
+                <a class="contact-method" href="{{ business_whatsapp_url }}" target="_blank" rel="noopener">
+                    <span class="contact-method-icon whatsapp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></span>
+                    <span class="contact-method-label">WhatsApp</span>
+                    <strong>Chat with us</strong>
+                    <small>Quick questions and bulk orders</small>
+                </a>
+            </div>
+            <div class="col-md-4 reveal">
+                <a class="contact-method" href="{% url 'store:delivery_info' %}">
+                    <span class="contact-method-icon"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i></span>
+                    <span class="contact-method-label">Delivery</span>
+                    <strong>Areas &amp; charges</strong>
+                    <small>See the fee before you order</small>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 g-lg-5 mt-1 align-items-start">
+            <div class="col-lg-7">
+                <div class="contact-form-card contact-form-page reveal">
+                    <div class="form-card-head">
+                        <span class="form-card-icon"><i class="fa-regular fa-envelope" aria-hidden="true"></i></span>
+                        <div>
+                            <h2>Send us a message</h2>
+                            <p>Fill in the form and we will get back to you as soon as possible.</p>
+                        </div>
+                    </div>
+                    {% include 'store/includes/contact_form.html' with form=form %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="contact-side reveal">
+                    <div class="contact-side-card">
+                        <h2>Find us</h2>
+                        <p>{{ business.about_text|default:"We are a Malawian honey and beekeeping business based at Dwangwa Trading Centre."|truncatechars:220 }}</p>
+                        <div class="contact-side-list">
+                            <div><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span><strong>Address</strong>{{ business_location }}</span></div>
+                            <div><i class="fa-solid fa-phone" aria-hidden="true"></i><span><strong>Phone</strong><a href="tel:{{ business_phone|cut:' ' }}">{{ business_phone }}</a></span></div>
+                            <div><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span><strong>WhatsApp</strong><a href="{{ business_whatsapp_url }}" target="_blank" rel="noopener">Start a chat</a></span></div>
+                            <div><i class="fa-regular fa-clock" aria-hidden="true"></i><span><strong>Opening hours</strong>{{ business.opening_hours|default:"Monday–Saturday: 7:00 AM – 6:00 PM" }}</span></div>
+                        </div>
+                        <a class="btn btn-honey w-100" href="{% url 'store:bulk_enquiry' %}"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Request a Bulk Supply Quote</a>
+                    </div>
+
+                    <div class="map-card">
+                        <iframe
+                            title="Map showing Dwangwa Trading Centre, Malawi"
+                            src="https://www.google.com/maps?q=Dwangwa%20Trading%20Centre%2C%20Malawi&output=embed"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section faq-section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-4">
+                <div class="section-head reveal">
+                    <p class="section-eyebrow"><span></span> Common Questions</p>
+                    <h2>Quick answers</h2>
+                    <p>Can't find what you are looking for? Send us a message or give us a call.</p>
+                    <a class="btn btn-outline-forest" href="tel:+265999324743">Call 0999 324 743 <i class="fa-solid fa-phone" aria-hidden="true"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="accordion faq-accordion reveal" id="faqAccordion">
+                    {% for faq in faqs %}
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faq-{{ faq.id }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="faq-{{ faq.id }}">{{ faq.question }}</button>
+                        </h3>
+                        <div id="faq-{{ faq.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">{{ faq.answer|linebreaks }}</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="faq-card">
+                        <p class="mb-0">Frequently asked questions are being prepared. Send us your question using the form and we will help directly.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p class="mt-3"><a href="{% url 'learning:faq' %}">See all frequently asked questions</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

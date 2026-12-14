@@ -1,0 +1,34 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#064B3A">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% firstof page_title admin_page_title "Dashboard" %} | Malandula Enterprise</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/logo-mark.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}">
+</head>
+<body class="admin-dashboard-shell {% block bodyclass %}{% endblock %}">
+    {% include "admin/includes/sidebar.html" %}
+
+    <div class="admin-shell">
+        {% include "admin/includes/topbar.html" %}
+        <main class="admin-content" id="main-content">
+            {% block dashboard_content %}{% endblock %}
+        </main>
+    </div>
+
+    <div class="admin-sidebar-overlay" data-sidebar-overlay hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="{% static 'js/admin-dashboard.js' %}" defer></script>
+    {% block dashboard_scripts %}{% endblock %}
+</body>
+</html>

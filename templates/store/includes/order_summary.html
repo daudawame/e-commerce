@@ -1,0 +1,14 @@
+{% load store_extras %}
+<div class="info-card">
+    <h2>Order summary</h2>
+    {% for item in order.items.all %}
+    <div class="d-flex justify-content-between gap-3 py-2 border-bottom">
+        <span>{{ item.quantity }} × {{ item.product_name }}</span>
+        <strong>MK {{ item.line_total|mwk }}</strong>
+    </div>
+    {% endfor %}
+    <div class="summary-divider"></div>
+    <div class="d-flex justify-content-between gap-3 py-1"><span>Subtotal</span><strong>MK {{ order.subtotal|mwk }}</strong></div>
+    <div class="d-flex justify-content-between gap-3 py-1"><span>Delivery ({{ order.delivery_area.name|default:"To be confirmed" }})</span><strong>MK {{ order.delivery_fee|mwk }}</strong></div>
+    <div class="d-flex justify-content-between gap-3 py-2 summary-total"><strong>Total</strong><strong>MK {{ order.total|mwk }}</strong></div>
+</div>

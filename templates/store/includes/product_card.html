@@ -1,0 +1,52 @@
+{% load store_extras %}
+<article class="product-card h-100">
+    <a class="product-media" href="{{ product.get_absolute_url }}" aria-label="View {{ product.name }}">
+        <img src="{{ product.image_url }}"
+             {% if product.image_srcset %}srcset="{{ product.image_srcset }}" sizes="{{ product.image_sizes }}"{% endif %}
+             {% if product.image_width %}width="{{ product.image_width }}" height="{{ product.image_height }}"{% endif %}
+             alt="{{ product.name }}" loading="lazy" decoding="async">
+        {% if product.on_offer %}<span class="product-offer">{% if product.discount_percentage %}{{ product.discount_percentage }}% OFF{% else %}SPECIAL{% endif %}</span>
+        {% elif product.is_featured %}<span class="product-badge">Best Seller</span>{% endif %}
+        {% if not product.in_stock %}<span class="product-badge product-badge-dark">Sold Out</span>{% endif %}
+        <span class="product-quick">View details <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+    </a>
+    <div class="product-body">
+        <span class="product-category">{{ product.category.name }}</span>
+        <h3 class="product-title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+        <p class="product-desc">{{ product.short_description|truncatechars:88 }}</p>
+        <p class="product-availability-line {% if product.in_stock %}is-in-stock{% else %}is-out-stock{% endif %}">
+            <i class="fa-solid {% if product.in_stock %}fa-circle-check{% else %}fa-circle-xmark{% endif %}" aria-hidden="true"></i>
+            {% if product.in_stock %}In stock{% else %}Out of stock{% endif %}
+        </p>
+        <div class="product-footer">
+            <div class="product-price">
+                <span class="price-currency">MK</span> {{ product.display_price|mwk }}
+                {% if product.on_offer %}<span class="price-old">MK {{ product.price|mwk }}</span>{% endif %}
+                {% if product.unit %}<small>{{ product.unit }}</small>{% endif %}
+            </div>
+            <form method="post" action="{% url 'store:cart_add' product.id %}" class="product-cart-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn-add-cart" {% if not product.in_stock %}disabled{% endif %} aria-label="Add {{ product.name }} to cart">
+                    <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+        <div class="product-actions">
+            {% if request.user.is_authenticated %}
+            <form method="post" action="{% url 'store:wishlist_add' product.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="product-action-btn" aria-label="Save {{ product.name }} to wishlist"><i class="fa-regular fa-heart" aria-hidden="true"></i> Save</button>
+            </form>
+            {% else %}
+            <a class="product-action-btn" href="{% url 'store:login' %}?next={{ request.get_full_path|urlencode }}" aria-label="Log in to save {{ product.name }}"><i class="fa-regular fa-heart" aria-hidden="true"></i> Save</a>
+            {% endif %}
+            <form method="post" action="{% url 'store:compare_add' product.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="product-action-btn" aria-label="Compare {{ product.name }}"><i class="fa-solid fa-code-compare" aria-hidden="true"></i> Compare</button>
+            </form>
+        </div>
+    </div>
+</article>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="194" viewBox="0 0 112 194">
+  <g fill="none" stroke="#F5A900" stroke-width="1.4" opacity=".28">
+    <path d="M28 0 56 16v32L28 64 0 48V16Z"/>
+    <path d="M84 0 112 16v32L84 64 56 48V16Z"/>
+    <path d="M56 97l28 16v32l-28 16-28-16V113Z"/>
+    <path d="M0 97l28 16v32L0 161l-28-16v-32Z"/>
+    <path d="M112 97l28 16v32l-28 16-28-16v-32Z"/>
+    <path d="M28 194l28 16v32l-28 16-28-16v-32Z"/>
+    <path d="M84 194l28 16v32l-28 16-28-16v-32Z"/>
+  </g>
+</svg>

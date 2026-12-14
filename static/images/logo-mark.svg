@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Malandula Enterprise logo">
+  <path d="M32 2.5 58 17.25v29.5L32 61.5 6 46.75v-29.5Z" fill="#164B28"/>
+  <path d="M32 12c-7.3 8.2-12.3 13.6-12.3 20.4a12.3 12.3 0 0 0 24.6 0C44.3 25.6 39.3 20.2 32 12Z" fill="#F5A900"/>
+  <path d="M32 20.5c-4.2 4.8-7 8-7 11.9a7 7 0 0 0 14 0c0-3.9-2.8-7.1-7-11.9Z" fill="#FFF4DB" opacity=".55"/>
+  <circle cx="32" cy="33" r="2.6" fill="#164B28"/>
+</svg>

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Special Offers | Malandula Enterprise{% endblock %}
+{% block meta_description %}Current special offers and discounted honey and beekeeping products from Malandula Enterprise.{% endblock %}
+{% block og_title %}Special Offers | Malandula Enterprise{% endblock %}
+
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative"><h1>Special offers</h1><p>Admin-managed promotions with server-calculated prices.</p></div>
+</section>
+<section class="section">
+    <div class="container">
+        {% if promotions %}
+        <div class="offer-grid mb-5">
+            {% for promotion in promotions %}
+            <article class="offer-card reveal">
+                {% if promotion.banner_url %}
+                <a class="offer-card-media" href="{% url 'store:shop' %}?offers=1">
+                    <img src="{{ promotion.banner_url }}" {% if promotion.banner_srcset %}srcset="{{ promotion.banner_srcset }}" sizes="(max-width: 767px) 100vw, 33vw"{% endif %} alt="{{ promotion.name }}" loading="lazy" decoding="async">
+                </a>
+                {% endif %}
+                <div class="offer-card-body">
+                    <span class="promo-tag"><i class="fa-solid fa-tags" aria-hidden="true"></i> Special offer</span>
+                    <h3 class="mt-2">{{ promotion.name }}</h3>
+                    <p>{{ promotion.description|default:promotion.banner_text }}</p>
+                    <small class="text-muted">Until {{ promotion.ends_at|date:"j M Y, H:i" }}</small>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="section-title-row">
+            <h2>Discounted products</h2>
+            <a class="btn btn-outline-forest btn-touch" href="{% url 'store:shop' %}?offers=1">View all offers</a>
+        </div>
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-12 col-sm-6 col-lg-4 reveal">{% include 'store/includes/product_card.html' with product=product %}</div>
+            {% empty %}
+            <div class="col-12"><div class="info-card"><p class="mb-0">No products are on offer right now. Check back soon.</p></div></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

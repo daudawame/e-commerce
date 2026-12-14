@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book a Training Session | Malandula Learning Centre{% endblock %}
+{% block meta_description %}Reserve a place on a Malandula Enterprise beekeeping or agriculture training session without creating an account.{% endblock %}
+{% block og_title %}Book a Training Session | Malandula{% endblock %}
+{% block og_description %}Reserve a place on a Malandula Enterprise training session.{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="learning-hero learning-hero-compact">
+    <div class="learning-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-9">
+                <p class="section-eyebrow light reveal"><span></span> No account needed</p>
+                <h1 class="learning-hero-title reveal">Book a <span>training session</span></h1>
+                <p class="learning-hero-lead reveal">Choose a programme and one of its scheduled dates. We will save your booking and give you a reference you can use to check its status.</p>
+                <div class="learning-hero-actions reveal">
+                    <a class="btn btn-outline-light" href="{% url 'learning:programmes' %}">Browse Programmes</a>
+                    <a class="btn btn-outline-light" href="{% url 'learning:booking_status' %}">Check My Booking</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'learning/includes/centre_nav.html' %}
+
+<section class="learning-section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-8">
+                <form class="learning-booking-form" method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-warning learning-form-alert" role="alert">
+                        {% for error in form.non_field_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="learning-form-section reveal">
+                        <div class="learning-form-section-head">
+                            <span class="learning-form-step">1</span>
+                            <div>
+                                <h2>Choose your training</h2>
+                                <p>Session dates are set by Malandula Enterprise. Your date and time are filled in when you choose a session.</p>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">{% include 'learning/includes/form_field.html' with field=form.programme %}</div>
+                            <div class="col-md-6">{% include 'learning/includes/form_field.html' with field=form.session %}</div>
+                            <div class="col-md-6">{% include 'learning/includes/form_field.html' with field=form.preferred_date %}</div>
+                            <div class="col-md-6">{% include 'learning/includes/form_field.html' with field=form.preferred_time %}</div>
+                        </div>
+                        <p class="learning-session-help" data-session-help>Select a programme and session to see the latest details.</p>
+                    </div>
+
+                    <div class="learning-form-section reveal">
+                        <div class="learning-form-section-head">
+                            <span class="learning-form-step">2</span>
+                            <div>
+                                <h2>Your details</h2>
+                                <p>We use these details only to manage your training booking and respond to your questions.</p>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">{% include 'learning/includes/form_field.html' with field=form.full_name %}</div>
+                            <div class="col-md-6">{% include 'learning/includes/form_field.html' with field=form.phone %}</div>
+                            <div class="col-12">{% include 'learning/includes/form_field.html' with field=form.email %}</div>
+                            <div class="col-md-6">{% include 'learning/includes/form_field.html' with field=form.participants %}</div>
+                            <div class="col-md-6">{% include 'learning/includes/form_field.html' with field=form.training_type %}</div>
+                            <div class="col-12">{% include 'learning/includes/form_field.html' with field=form.location %}</div>
+                            <div class="col-12">{% include 'learning/includes/form_field.html' with field=form.additional_information %}</div>
+                        </div>
+                    </div>
+
+                    <div class="learning-form-privacy reveal">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        <div>
+                            <strong>Your information stays with Malandula Enterprise.</strong>
+                            <p>Website notifications are saved for your booking reference. An email is only attempted when email delivery has been configured; the confirmation page will never claim an undelivered message was sent.</p>
+                            {% if settings.contact_note %}<p>{{ settings.contact_note|linebreaksbr }}</p>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="learning-form-submit reveal">
+                        <button class="btn btn-honey btn-lg" type="submit"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Submit Booking</button>
+                        <a class="btn btn-link" href="{% url 'learning:programmes' %}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-lg-4">
+                <aside class="learning-side-card reveal">
+                    <span class="learning-card-category"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Good to know</span>
+                    <h2>Before you book</h2>
+                    <ul class="learning-check-list learning-check-list-muted">
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> No user account or password is required.</li>
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Bring your booking reference when you arrive.</li>
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Group bookings are welcome, subject to available places.</li>
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Check your booking any time with its reference and phone number.</li>
+                    </ul>
+                    <div class="learning-booking-summary" data-booking-summary>No session selected yet.</div>
+                    <a class="learning-side-link" href="{% url 'learning:sessions' %}"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> See all open sessions</a>
+                    <a class="learning-side-link" href="{% url 'learning:faq' %}"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Read booking FAQs</a>
+                    <a class="learning-side-link" href="{% url 'store:contact' %}"><i class="fa-solid fa-phone" aria-hidden="true"></i> Call or message us</a>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{ bookable_sessions|json_script:"learning-sessions-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{% static 'js/learning-booking.js' %}"></script>
+{% endblock %}

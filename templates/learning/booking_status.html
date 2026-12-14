@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Check My Booking | Malandula Learning Centre{% endblock %}
+{% block meta_description %}Check the status of a Malandula Enterprise training booking using its reference and phone number.{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include 'learning/includes/centre_nav.html' %}
+
+<section class="learning-hero learning-hero-compact">
+    <div class="learning-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-9">
+                <p class="section-eyebrow light reveal"><span></span> My bookings</p>
+                <h1 class="learning-hero-title reveal">Check your <span>booking</span></h1>
+                <p class="learning-hero-lead reveal">Enter the reference from your confirmation page and the phone number you used to book. Only the booking you match is shown.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="learning-section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-5">
+                <div class="learning-booking-panel reveal">
+                    <h2>Find your booking</h2>
+                    {% if errors %}
+                    <div class="alert alert-warning" role="alert">
+                        {% for error in errors %}<p class="mb-0">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endif %}
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="learning-form-field">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% for error in field.errors %}<div class="learning-field-error" role="alert">{{ error }}</div>{% endfor %}
+                        </div>
+                        {% endfor %}
+                        <button class="btn btn-honey" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Check Status</button>
+                    </form>
+                    <p class="learning-form-footnote"><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> Private participant details are never listed publicly.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                {% if booking %}
+                <div class="learning-booking-panel reveal">
+                    <div class="learning-booking-panel-head">
+                        <div>
+                            <span class="learning-card-category">Booking found</span>
+                            <h2>{{ booking.reference }}</h2>
+                        </div>
+                        <span class="learning-status-badge learning-status-{{ booking.status }}">{{ booking.status_label }}</span>
+                    </div>
+                    <dl class="learning-detail-list">
+                        <div><dt>Programme</dt><dd>{{ booking.programme.name }}</dd></div>
+                        <div><dt>Session</dt><dd>{{ booking.session.title }}</dd></div>
+                        <div><dt>Date</dt><dd>{{ booking.preferred_date|date:"l, d F Y" }}</dd></div>
+                        <div><dt>Time</dt><dd>{% if booking.preferred_time %}{{ booking.preferred_time|time:"g:i A" }} – {{ booking.session.end_time|time:"g:i A" }}{% else %}{{ booking.session.start_time|time:"g:i A" }} – {{ booking.session.end_time|time:"g:i A" }}{% endif %}</dd></div>
+                        <div><dt>Location</dt><dd>{{ booking.location|default:booking.session.location }}</dd></div>
+                        <div><dt>Participants</dt><dd>{{ booking.participants }}</dd></div>
+                        <div><dt>Last updated</dt><dd>{{ booking.updated_at|date:"d M Y, H:i" }}</dd></div>
+                    </dl>
+                    <div class="learning-programme-panel">
+                        <h2>Latest updates</h2>
+                        {% with notices=booking.lookup_notifications %}
+                            {% if notices %}
+                            <div class="learning-notice-list">
+                                {% for notice in notices %}
+                                <article class="learning-notice-item">
+                                    <h3>{{ notice.title }}</h3>
+                                    <p>{{ notice.message|linebreaksbr }}</p>
+                                    <small><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> {{ notice.delivery_note }} · {{ notice.created_at|date:"d M Y, H:i" }}</small>
+                                </article>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p>No updates have been recorded yet.</p>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                    {% if settings.contact_note %}<p class="learning-form-footnote">{{ settings.contact_note|linebreaksbr }}</p>{% endif %}
+                </div>
+                {% else %}
+                <div class="learning-empty reveal">
+                    <span class="learning-empty-icon"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span>
+                    <h3>Looking for a booking?</h3>
+                    <p>Enter your booking reference and phone number on the left. If you have lost your reference, contact us and we will help you find it.</p>
+                    <a class="btn btn-forest" href="{% url 'learning:book' %}">Make a New Booking</a>
+                    <a class="btn btn-outline-forest" href="{% url 'store:contact' %}">Contact Support</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

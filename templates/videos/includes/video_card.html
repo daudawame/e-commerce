@@ -1,0 +1,20 @@
+﻿{% load store_extras %}
+<article class="video-card reveal">
+    <a class="video-card-media" href="{{ video.get_absolute_url }}" aria-label="Watch {{ video.title }}">
+        <img src="{{ video.thumbnail_url }}"
+             {% if video.thumbnail_srcset %}srcset="{{ video.thumbnail_srcset }}" sizes="{{ video.thumbnail_sizes }}"{% endif %}
+             {% if video.thumbnail_width %}width="{{ video.thumbnail_width }}" height="{{ video.thumbnail_height }}"{% endif %}
+             alt="Cover image for {{ video.title }}" loading="lazy" decoding="async">
+        <span class="video-card-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+        {% if video.duration %}<span class="video-card-duration">{{ video.duration }}</span>{% endif %}
+        {% if video.featured %}<span class="video-card-badge"><i class="fa-solid fa-star" aria-hidden="true"></i> Featured</span>{% endif %}
+    </a>
+    <div class="video-card-body">
+        <span class="video-card-category"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> {{ video.category.name }}</span>
+        <h3><a href="{{ video.get_absolute_url }}">{{ video.title }}</a></h3>
+        <p>{{ video.short_description }}</p>
+        <div class="video-card-meta"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ video.created_at|date:"j M Y" }}</div>
+        <a class="video-card-link" href="{{ video.get_absolute_url }}">Watch Video <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+</article>
+

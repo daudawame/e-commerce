@@ -1,0 +1,411 @@
+/* =========================================================
+   Malandula Enterprise — Business Activities & Photo Gallery
+   Palette: forest green, honey gold, warm cream
+   ========================================================= */
+
+.gallery-library-section {
+    padding-top: 70px;
+}
+
+/* ---------- Masonry grid ---------- */
+
+.gallery-masonry {
+    column-count: 3;
+    column-gap: 24px;
+}
+
+.gallery-masonry-item {
+    display: block;
+    margin: 0 0 24px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow-sm);
+    break-inside: avoid;
+    page-break-inside: avoid;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gallery-masonry-item:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.gallery-photo-button {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--forest-dark);
+    cursor: zoom-in;
+}
+
+.gallery-photo-button img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 0.4s ease;
+}
+
+.gallery-photo-button:hover img,
+.gallery-photo-button:focus-visible img {
+    transform: scale(1.04);
+}
+
+.gallery-photo-zoom {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 1.5rem;
+    background: rgba(13, 52, 25, 0.3);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.gallery-photo-button:hover .gallery-photo-zoom,
+.gallery-photo-button:focus-visible .gallery-photo-zoom {
+    opacity: 1;
+}
+
+.gallery-photo-caption {
+    padding: 16px 18px 18px;
+}
+
+.gallery-photo-category {
+    display: inline-block;
+    margin-bottom: 6px;
+    color: var(--forest);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.gallery-photo-caption h3 {
+    margin: 0 0 6px;
+    font-size: 1.02rem;
+    line-height: 1.3;
+}
+
+.gallery-photo-caption p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+/* ---------- Homepage gallery: uniform 4:3 grid ---------- */
+
+.gallery-home {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    column-count: initial;
+    column-gap: normal;
+}
+
+.gallery-home .gallery-masonry-item {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+}
+
+.gallery-home .gallery-photo-button {
+    flex-shrink: 0;
+}
+
+.gallery-home .gallery-photo-button img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center;
+}
+
+.gallery-home .gallery-photo-caption {
+    flex: 1;
+}
+
+.gallery-home .gallery-photo-caption h3,
+.gallery-home .gallery-photo-caption p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.gallery-home .gallery-photo-caption h3 {
+    -webkit-line-clamp: 2;
+    min-height: 2.6em;
+}
+
+.gallery-home .gallery-photo-caption p {
+    -webkit-line-clamp: 2;
+}
+
+@media (max-width: 991.98px) {
+    .gallery-home {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .gallery-home {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- Empty state ---------- */
+
+.gallery-empty {
+    padding: 48px 24px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed rgba(22, 75, 40, 0.22);
+    border-radius: 20px;
+}
+
+.gallery-empty-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--forest);
+    font-size: 1.6rem;
+}
+
+.gallery-empty h3 {
+    margin-bottom: 8px;
+}
+
+.gallery-empty p {
+    max-width: 540px;
+    margin: 0 auto 18px;
+    color: var(--muted);
+}
+
+.gallery-pagination .page-link {
+    margin: 0 3px;
+    border-radius: 10px !important;
+    color: var(--forest);
+}
+
+.gallery-pagination .active .page-link {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+}
+
+/* ---------- Lightbox ---------- */
+
+.gallery-lightbox[hidden] {
+    display: none !important;
+}
+
+.gallery-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.gallery-lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 25, 13, 0.93);
+    backdrop-filter: blur(5px);
+}
+
+.gallery-lightbox-dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(1100px, 100%);
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+}
+
+.gallery-lightbox-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(9, 38, 20, 0.82);
+    color: #fff;
+    font-size: 1.15rem;
+    cursor: pointer;
+}
+
+.gallery-lightbox-close:hover,
+.gallery-lightbox-close:focus {
+    background: var(--gold);
+    color: var(--forest-dark);
+}
+
+.gallery-lightbox-stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    overflow: hidden;
+    background: #071b0e;
+}
+
+.gallery-lightbox-image {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 200px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.gallery-lightbox-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.gallery-lightbox-nav[hidden] {
+    display: none !important;
+}
+
+.gallery-lightbox-nav:hover,
+.gallery-lightbox-nav:focus {
+    background: var(--gold);
+    color: var(--forest-dark);
+}
+
+.gallery-lightbox-prev {
+    left: 16px;
+}
+
+.gallery-lightbox-next {
+    right: 16px;
+}
+
+.gallery-lightbox-caption {
+    padding: 18px 24px 20px;
+    background: var(--forest-dark);
+    color: #fff;
+}
+
+.gallery-lightbox-category {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--gold);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.gallery-lightbox-caption h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-head);
+    font-size: 1.35rem;
+    line-height: 1.25;
+    color: #fff;
+}
+
+.gallery-lightbox-caption p {
+    margin: 0 0 8px;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.gallery-lightbox-counter {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+body.gallery-lightbox-open {
+    overflow: hidden;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 991.98px) {
+    .gallery-masonry {
+        column-count: 2;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .gallery-lightbox {
+        padding: 12px;
+    }
+    .gallery-lightbox-dialog {
+        max-height: calc(100vh - 24px);
+        border-radius: 14px;
+    }
+    .gallery-lightbox-image {
+        max-height: calc(100vh - 210px);
+    }
+    .gallery-lightbox-nav {
+        width: 38px;
+        height: 38px;
+    }
+    .gallery-lightbox-prev {
+        left: 8px;
+    }
+    .gallery-lightbox-next {
+        right: 8px;
+    }
+    .gallery-lightbox-caption {
+        padding: 14px 16px 16px;
+    }
+    .gallery-lightbox-caption h2 {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .gallery-masonry {
+        column-count: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-photo-button img,
+    .gallery-masonry-item,
+    .gallery-photo-zoom,
+    .gallery-lightbox-nav {
+        transition: none;
+    }
+}

@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Services | Malandula Enterprise{% endblock %}
+{% block meta_description %}Beekeeping, honey production, fish keeping, borehole drilling, wildlife keeping, environmental conservation and afforestation services from Malandula Enterprise in Dwangwa, Malawi.{% endblock %}
+{% block og_title %}Our Services | Malandula Enterprise{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Services</span>
+        </nav>
+        <h1>Our Services</h1>
+        <p>Beekeeping, honey, fish keeping, borehole drilling, wildlife keeping and environmental conservation.</p>
+    </div>
+</section>
+
+<section class="section services-intro-section">
+    <div class="container">
+        <div class="section-head center reveal">
+            <p class="section-eyebrow"><span></span> How We Can Help <span></span></p>
+            <h2>Everything you need,<br><em>from hive to home</em></h2>
+            <p>Whether you are just starting out or looking for a reliable supply partner, our services
+                are designed to make beekeeping and buying honey simpler.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section service-detail-section">
+    <div class="container">
+        <div class="service-detail-row reveal" id="beekeeping-support">
+            <div class="service-detail-media"><img src="{% static 'images/services/service-beekeeping.jpg' %}" alt="Beekeeper inspecting beehives for honey production" width="800" height="600" loading="lazy" decoding="async"><span class="service-detail-number">01</span></div>
+            <div class="service-detail-content">
+                <span class="service-detail-icon"><i class="fa-solid fa-people-group" aria-hidden="true"></i></span>
+                <p class="section-eyebrow"><span></span> Beekeeping &amp; Honey</p>
+                <h2>Beekeeping, honey production and training</h2>
+                <p>We support beekeepers with practical hive setup, harvesting guidance and quality honey production. We also supply pure natural honey for homes, shops and bulk buyers.</p>
+                <ul class="service-list"><li><i class="fa-solid fa-check" aria-hidden="true"></i> Hive setup and colony care</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Honey harvesting and handling</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Retail and bulk honey supply</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Beekeeping training support</li></ul>
+                <a class="btn btn-forest" href="{% url 'store:shop' %}?category=natural-honey">Shop Honey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+        <div class="service-detail-row service-detail-row-reverse reveal" id="fish-keeping">
+            <div class="service-detail-media"><img src="{% static 'images/services/service_fish_farming.jpg' %}" alt="Fish farming pond with healthy fish for fish keeping and aquaculture" width="800" height="600" loading="lazy" decoding="async"><span class="service-detail-number">02</span></div>
+            <div class="service-detail-content">
+                <span class="service-detail-icon"><i class="fa-solid fa-fish" aria-hidden="true"></i></span>
+                <p class="section-eyebrow"><span></span> Fish Keeping</p>
+                <h2>Sustainable fish keeping for food and income</h2>
+                <p>We support fish keeping activities that help families and communities build reliable food sources and income through practical, sustainable methods.</p>
+                <ul class="service-list"><li><i class="fa-solid fa-check" aria-hidden="true"></i> Practical fish farming guidance</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Small-scale setup support</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Sustainable production practices</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Community-focused solutions</li></ul>
+                <a class="btn btn-forest" href="{% url 'store:contact' %}">Enquire About Fish Keeping <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+        <div class="service-detail-row reveal" id="borehole-drilling">
+            <div class="service-detail-media"><img src="{% static 'images/services/service_borehole.jpg' %}" alt="Borehole water access infrastructure for clean water supply" width="800" height="600" loading="lazy" decoding="async"><span class="service-detail-number">03</span></div>
+            <div class="service-detail-content">
+                <span class="service-detail-icon"><i class="fa-solid fa-water" aria-hidden="true"></i></span>
+                <p class="section-eyebrow"><span></span> Borehole Drilling</p>
+                <h2>Reliable water access for homes and communities</h2>
+                <p>We provide borehole drilling support to improve access to clean water for households, farms and community projects.</p>
+                <ul class="service-list"><li><i class="fa-solid fa-check" aria-hidden="true"></i> Borehole drilling services</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Water access solutions</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Support for homes and farms</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Community project support</li></ul>
+                <a class="btn btn-honey" href="{{ business_whatsapp_url }}?text=Hello%20Malandula%20Enterprise%2C%20I%20would%20like%20to%20enquire%20about%20borehole%20drilling." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Enquire on WhatsApp</a>
+            </div>
+        </div>
+        <div class="service-detail-row service-detail-row-reverse reveal" id="wildlife-keeping">
+            <div class="service-detail-media"><img src="{% static 'images/services/service-wildlife.jpg' %}" alt="Wildlife in natural habitat for wildlife keeping and stewardship" width="800" height="600" loading="lazy" decoding="async"><span class="service-detail-number">04</span></div>
+            <div class="service-detail-content">
+                <span class="service-detail-icon"><i class="fa-solid fa-paw" aria-hidden="true"></i></span>
+                <p class="section-eyebrow"><span></span> Wildlife Keeping</p>
+                <h2>Responsible wildlife keeping and stewardship</h2>
+                <p>We promote responsible wildlife keeping and care, supporting local appreciation of nature and sustainable coexistence.</p>
+                <ul class="service-list"><li><i class="fa-solid fa-check" aria-hidden="true"></i> Responsible wildlife care</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Local nature stewardship</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Community awareness</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Sustainable practices</li></ul>
+                <a class="btn btn-forest" href="{% url 'store:contact' %}">Learn More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+        <div class="service-detail-row reveal" id="environmental-conservation">
+            <div class="service-detail-media"><img src="{% static 'images/services/service_afforestation.jpg' %}" alt="Tree planting and green natural environment representing environmental conservation and afforestation" width="800" height="600" loading="lazy" decoding="async"><span class="service-detail-number">05</span></div>
+            <div class="service-detail-content">
+                <span class="service-detail-icon"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
+                <p class="section-eyebrow"><span></span> Environmental Conservation</p>
+                <h2>Afforestation and environmental protection</h2>
+                <p>We take part in environmental conservation and afforestation activities that protect natural resources and support healthy ecosystems for future generations.</p>
+                <ul class="service-list"><li><i class="fa-solid fa-check" aria-hidden="true"></i> Afforestation and tree planting</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Environmental conservation</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Community participation</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Sustainable land care</li></ul>
+                <a class="btn btn-honey" href="{% url 'videos:home' %}">See Activities in Videos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+        <div class="service-detail-row service-detail-row-reverse reveal" id="honey-supply">
+            <div class="service-detail-media"><img src="{% static 'images/services/service-equipment.jpg' %}" alt="Beekeeping equipment and protective supplies" width="800" height="600" loading="lazy" decoding="async"><span class="service-detail-number">06</span></div>
+            <div class="service-detail-content">
+                <span class="service-detail-icon"><i class="fa-solid fa-toolbox" aria-hidden="true"></i></span>
+                <p class="section-eyebrow"><span></span> Supplies &amp; Equipment</p>
+                <h2>Beekeeping supplies and equipment</h2>
+                <p>We supply modern beehives, protective clothing and tools to help beekeepers work safely and productively.</p>
+                <ul class="service-list"><li><i class="fa-solid fa-check" aria-hidden="true"></i> Modern beehives and tools</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Protective clothing</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Advice on choosing equipment</li><li><i class="fa-solid fa-check" aria-hidden="true"></i> Reliable local supply</li></ul>
+                <a class="btn btn-forest" href="{% url 'store:shop' %}?category=beekeeping-equipment">Shop Equipment <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="section process-section">
+    <div class="container">
+        <div class="section-head center reveal">
+            <p class="section-eyebrow"><span></span> Simple &amp; Straightforward <span></span></p>
+            <h2>How ordering works</h2>
+            <p>No complicated process — just a conversation and a confirmation.</p>
+        </div>
+        <div class="process-grid">
+            <div class="process-step reveal">
+                <span class="process-number">1</span>
+                <div class="process-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
+                <h3>Choose your products</h3>
+                <p>Browse the shop and add what you need to your cart.</p>
+            </div>
+            <div class="process-step reveal">
+                <span class="process-number">2</span>
+                <div class="process-icon"><i class="fa-solid fa-address-card" aria-hidden="true"></i></div>
+                <h3>Share your details</h3>
+                <p>Tell us your name, phone number and delivery location.</p>
+            </div>
+            <div class="process-step reveal">
+                <span class="process-number">3</span>
+                <div class="process-icon"><i class="fa-solid fa-phone-volume" aria-hidden="true"></i></div>
+                <h3>We confirm</h3>
+                <p>We call or message you to confirm the order and payment.</p>
+            </div>
+            <div class="process-step reveal">
+                <span class="process-number">4</span>
+                <div class="process-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></div>
+                <h3>Collect or receive</h3>
+                <p>Pick up at Dwangwa or arrange delivery with our team.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section cta-section-sm">
+    <div class="cta-overlay" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="cta-content reveal">
+            <h2>Let's get your hive — or your honey — sorted.</h2>
+            <p>Talk to us about supplies, bulk orders or starting your beekeeping journey.</p>
+            <div class="cta-actions">
+                <a class="btn btn-honey btn-lg" href="{% url 'store:contact' %}">Contact Us <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="btn btn-outline-light btn-lg" href="{{ business_whatsapp_url }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

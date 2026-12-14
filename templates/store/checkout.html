@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Checkout | Malandula Enterprise{% endblock %}
+{% block meta_description %}Complete your Malandula Enterprise order with delivery details and a preferred payment method.{% endblock %}
+{% block og_title %}Checkout | Malandula Enterprise{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/shop.css' %}">
+<link rel="stylesheet" href="{% static 'css/advanced.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <a href="{% url 'store:cart' %}">Cart</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Checkout</span>
+        </nav>
+        <h1>Checkout</h1>
+        <p>Just a few details and we will take it from there. Guest checkout is always available.</p>
+    </div>
+</section>
+
+<section class="section checkout-section">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-7">
+                <div class="checkout-card reveal">
+                    <div class="checkout-card-head">
+                        <span class="step-number">1</span>
+                        <div>
+                            <h2>Your details</h2>
+                            <p>Tell us who we should prepare the order for.</p>
+                        </div>
+                    </div>
+
+                    <form method="post" class="checkout-form" novalidate>
+                        {% csrf_token %}
+                        {% include 'store/includes/form_errors.html' with form=form %}
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} <span class="req">*</span></label>
+                                {{ form.full_name|a11y }}
+                                {% if form.full_name.errors %}<div class="field-error" id="error-full_name">{{ form.full_name.errors|striptags }}</div>{% endif %}
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }} <span class="req">*</span></label>
+                                {{ form.phone|a11y }}
+                                {% if form.phone.errors %}<div class="field-error" id="error-phone">{{ form.phone.errors|striptags }}</div>{% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                                {{ form.email|a11y }}
+                                {% if form.email.errors %}<div class="field-error" id="error-email">{{ form.email.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="checkout-divider"></div>
+
+                        <div class="checkout-card-head checkout-card-head-sm">
+                            <span class="step-number">2</span>
+                            <div>
+                                <h2>Delivery</h2>
+                                <p>Choose an area to see the delivery charge before you place your order.</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.delivery_area.id_for_label }}">{{ form.delivery_area.label }} <span class="req">*</span></label>
+                                {{ form.delivery_area|a11y:'delivery-fee-preview' }}
+                                {% if form.delivery_area.errors %}<div class="field-error" id="error-delivery_area">{{ form.delivery_area.errors|striptags }}</div>{% endif %}
+                                <div class="fee-preview" id="delivery-fee-preview" role="status" aria-live="polite">
+                                    Select a delivery area to see the charge.
+                                </div>
+                                <p class="field-hint"><a href="{% url 'store:delivery_info' %}">View all delivery areas and instructions</a></p>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.delivery_address.id_for_label }}">{{ form.delivery_address.label }} <span class="req">*</span></label>
+                                {{ form.delivery_address|a11y }}
+                                {% if form.delivery_address.help_text %}<div class="field-hint">{{ form.delivery_address.help_text }}</div>{% endif %}
+                                {% if form.delivery_address.errors %}<div class="field-error" id="error-delivery_address">{{ form.delivery_address.errors|striptags }}</div>{% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.delivery_instructions.id_for_label }}">{{ form.delivery_instructions.label }}</label>
+                                {{ form.delivery_instructions|a11y }}
+                                {% if form.delivery_instructions.errors %}<div class="field-error" id="error-delivery_instructions">{{ form.delivery_instructions.errors|striptags }}</div>{% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                                {{ form.notes|a11y }}
+                                {% if form.notes.errors %}<div class="field-error" id="error-notes">{{ form.notes.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="checkout-divider"></div>
+
+                        <div class="checkout-card-head checkout-card-head-sm">
+                            <span class="step-number">3</span>
+                            <div>
+                                <h2>Payment method</h2>
+                                <p>No online payment is taken. We will confirm with you first.</p>
+                            </div>
+                        </div>
+
+                        <fieldset class="payment-fieldset" {% if form.payment_method.errors %}aria-describedby="error-payment_method"{% endif %}>
+                            <legend class="visually-hidden">{{ form.payment_method.label }}</legend>
+                            <div class="payment-options">
+                                {% for radio in form.payment_method %}
+                                <label class="payment-option" for="{{ radio.id_for_label }}">
+                                    {{ radio.tag }}
+                                    <span class="payment-option-icon">
+                                        {% if radio.data.value == 'cod' %}
+                                        <i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i>
+                                        {% else %}
+                                        <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
+                                        {% endif %}
+                                    </span>
+                                    <span class="payment-option-text">
+                                        <strong>{{ radio.choice_label }}</strong>
+                                        <small>
+                                            {% if radio.data.value == 'cod' %}Pay when you receive your order.
+                                            {% elif radio.data.value == 'airtel' %}Pay by Airtel Money after confirmation.
+                                            {% else %}Pay by TNM Mpamba after confirmation.{% endif %}
+                                        </small>
+                                    </span>
+                                </label>
+                                {% endfor %}
+                                {% if form.payment_method.errors %}<div class="field-error" id="error-payment_method">{{ form.payment_method.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </fieldset>
+
+                        <div class="checkout-submit">
+                            <button type="submit" class="btn btn-honey btn-lg w-100">
+                                <i class="fa-solid fa-lock" aria-hidden="true"></i> Place Order
+                            </button>
+                            <p><i class="fa-solid fa-circle-info" aria-hidden="true"></i> By placing an order you agree to be contacted on the phone number provided to confirm delivery and payment.</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <aside class="summary-card checkout-summary reveal">
+                    <h2>Your Order</h2>
+                    <div class="checkout-items">
+                        {% for item in cart %}
+                        <div class="checkout-item">
+                            <div class="checkout-thumb">
+                                <img src="{{ item.product.image_url }}"
+                                     {% if item.product.image_srcset %}srcset="{{ item.product.image_srcset }}" sizes="72px"{% endif %}
+                                     {% if item.product.image_width %}width="{{ item.product.image_width }}" height="{{ item.product.image_height }}"{% endif %}
+                                     alt="{{ item.product.name }}" loading="lazy" decoding="async">
+                                <span class="checkout-qty">{{ item.quantity }}</span>
+                            </div>
+                            <div class="checkout-item-info">
+                                <h3>{{ item.product.name }}</h3>
+                                <p>{{ item.product.unit }}</p>
+                            </div>
+                            <strong>MK {{ item.total_price|mwk }}</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="summary-divider"></div>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong>MK {{ cart.get_subtotal|mwk }}</strong>
+                    </div>
+                    <div class="summary-row is-preview">
+                        <span>Delivery fee</span>
+                        <strong id="checkout-fee">MK 0</strong>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row summary-total">
+                        <span>Estimated total</span>
+                        <strong id="checkout-total">MK {{ cart.get_subtotal|mwk }}</strong>
+                    </div>
+                    <p class="field-hint">The final total is calculated by our server when your order is placed.</p>
+
+                    <a class="back-to-cart" href="{% url 'store:cart' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to cart</a>
+
+                    <div class="checkout-contact">
+                        <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                        <p>Questions before ordering?<br><a href="tel:{{ business_phone|cut:' ' }}">Call {{ business_phone }}</a></p>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script type="application/json" id="delivery-area-data">{{ delivery_area_data|jsonld }}</script>
+<script>
+(function () {
+    const dataNode = document.getElementById('delivery-area-data');
+    const select = document.getElementById('{{ form.delivery_area.id_for_label }}');
+    const feeNode = document.getElementById('checkout-fee');
+    const totalNode = document.getElementById('checkout-total');
+    const preview = document.getElementById('delivery-fee-preview');
+    if (!dataNode || !select) return;
+
+    const areas = JSON.parse(dataNode.textContent);
+    const subtotal = Number('{{ cart.get_subtotal|stringformat:"s" }}') || 0;
+    const emptyLabel = 'Select a delivery area to see the charge.';
+
+    function format(amount) {
+        return 'MK ' + amount.toLocaleString('en-MW', {
+            minimumFractionDigits: amount % 1 ? 2 : 0,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function update() {
+        const area = areas[select.value];
+        if (!area) {
+            feeNode.textContent = 'MK 0';
+            totalNode.textContent = format(subtotal);
+            preview.textContent = emptyLabel;
+            return;
+        }
+        const fee = Number(area.fee) || 0;
+        feeNode.textContent = format(fee);
+        totalNode.textContent = format(subtotal + fee);
+        const parts = ['Delivery charge: ' + format(fee)];
+        if (area.days) parts.push('Estimated delivery: about ' + area.days + ' day' + (area.days === 1 ? '' : 's'));
+        if (area.instructions) parts.push(area.instructions);
+        preview.textContent = parts.join(' · ');
+    }
+
+    select.addEventListener('change', update);
+    update();
+})();
+</script>
+{% endblock %}

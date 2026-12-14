@@ -1,0 +1,89 @@
+{% extends "admin/dashboard_base.html" %}
+{% load store_extras %}
+
+{% block bodyclass %}page-learning-bookings{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Learning management</span>
+            <h1>Booking management</h1>
+            <p>Review participant details, approve or reject requests and confirm attendance.</p>
+        </div>
+        <div class="dash-page-head-actions">
+            <a class="dash-btn dash-btn-ghost" href="{{ links.bookings_export }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Export CSV</a>
+            <a class="dash-btn dash-btn-primary" href="{{ links.sessions }}"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Training sessions</a>
+        </div>
+    </header>
+
+    <form class="dash-filter-bar" method="get" role="search">
+        <div class="dash-filter-field">
+            <label for="booking-search">Search bookings</label>
+            <input id="booking-search" type="search" name="q" value="{{ query }}" placeholder="Reference, name, phone or programme">
+        </div>
+        <div class="dash-filter-field">
+            <label for="booking-status">Status</label>
+            <select id="booking-status" name="status">
+                <option value="">All statuses</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="dash-filter-field">
+            <label for="booking-date">Session date</label>
+            <input id="booking-date" type="date" name="date" value="{{ date_filter }}">
+        </div>
+        <button class="dash-btn dash-btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Filter</button>
+        {% if query or status_filter or date_filter %}<a class="dash-btn dash-btn-ghost" href="{{ links.bookings }}">Clear</a>{% endif %}
+    </form>
+
+    <p class="dash-empty">{{ booking_count }} booking{{ booking_count|pluralize }} found. Showing the most recent 100.</p>
+
+    <section class="dash-panel">
+        {% if bookings %}
+        <div class="dash-table-wrap">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Reference / received</th>
+                        <th>Participant</th>
+                        <th>Programme &amp; session</th>
+                        <th>Date</th>
+                        <th>People</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td><a href="{{ links.learning_bookings }}?q={{ booking.reference }}">{{ booking.reference }}</a><br><small>{{ booking.created_at|date:"d M Y, H:i" }}</small></td>
+                        <td><strong>{{ booking.full_name }}</strong><br><small>{{ booking.phone }}{% if booking.email %}<br>{{ booking.email }}{% endif %}</small></td>
+                        <td class="dash-table-note">{{ booking.session.programme.name }}<br><small>{{ booking.session.title }} · {{ booking.get_training_type_display }}</small></td>
+                        <td>{{ booking.session.date|date:"d M Y" }}<br><small>{{ booking.session.start_time|time:"H:i" }}</small></td>
+                        <td>{{ booking.participants }}</td>
+                        <td><span class="dash-status-pill is-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                        <td>
+                            <form class="dash-inline-form" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="booking_id" value="{{ booking.pk }}">
+                                <button class="dash-btn-tiny is-good" type="submit" name="action" value="approve" {% if booking.status == 'confirmed' %}disabled{% endif %}>Approve</button>
+                                <button class="dash-btn-tiny is-danger" type="submit" name="action" value="reject" {% if booking.status == 'rejected' %}disabled{% endif %}>Reject</button>
+                                <button class="dash-btn-tiny is-danger" type="submit" name="action" value="cancel" {% if booking.status == 'cancelled' %}disabled{% endif %}>Cancel</button>
+                                <button class="dash-btn-tiny" type="submit" name="action" value="attend" {% if booking.status == 'attended' %}disabled{% endif %}>Attend</button>
+                            </form>
+                            {% if booking.additional_information %}<small>{{ booking.additional_information|truncatechars:70 }}</small>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="dash-empty">No bookings match these filters. New website bookings will appear here automatically.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

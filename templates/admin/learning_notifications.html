@@ -1,0 +1,40 @@
+{% extends "admin/dashboard_base.html" %}
+
+{% block bodyclass %}page-learning-notifications{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Learning management</span>
+            <h1>Learning notifications</h1>
+            <p>Website notices are saved for every booking change. Email delivery is only reported after a real send attempt.</p>
+        </div>
+        <div class="dash-page-head-actions">
+            <a class="dash-btn dash-btn-ghost" href="{{ links.learning_settings }}"><i class="fa-solid fa-gear" aria-hidden="true"></i> Notification settings</a>
+            <a class="dash-btn dash-btn-primary" href="{{ links.learning_overview }}">Learning overview</a>
+        </div>
+    </header>
+
+    <section class="dash-panel">
+        {% if notifications %}
+        <div class="dash-table-wrap">
+            <table class="dash-table">
+                <thead><tr><th>Customer</th><th>Notice</th><th>Channel</th><th>Delivery</th><th>Created</th></tr></thead>
+                <tbody>
+                    {% for notice in notifications %}
+                    <tr>
+                        <td><strong>{{ notice.booking.full_name }}</strong><br><small>{{ notice.booking.reference }}</small></td>
+                        <td class="dash-table-note"><strong>{{ notice.title }}</strong><br><small>{{ notice.message|truncatechars:110 }}</small></td>
+                        <td>{{ notice.get_channel_display }}</td>
+                        <td><span class="dash-status-pill {% if notice.email_sent %}is-confirmed{% endif %}">{{ notice.delivery_note }}</span></td>
+                        <td>{{ notice.created_at|date:"d M Y, H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}<p class="dash-empty">No learning notifications have been created yet.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}

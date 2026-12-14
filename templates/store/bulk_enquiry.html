@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Bulk &amp; Wholesale Orders | Malandula Enterprise{% endblock %}
+{% block meta_description %}Request bulk honey and beekeeping supplies for shops, retailers, organisations and beekeeping groups.{% endblock %}
+{% block og_title %}Bulk &amp; Wholesale Orders | Malandula Enterprise{% endblock %}
+
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <h1>Bulk &amp; wholesale supplies</h1>
+        <p>For shops, retailers, hotels, organisations and beekeeping groups.</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="form-card reveal">
+                    <h2>Request a quote</h2>
+                    <p class="text-muted">Your request is saved in our system. Our team reviews it and follows up with pricing and availability.</p>
+                    <form method="post" class="form-grid" novalidate>
+                        {% csrf_token %}
+                        {% include 'store/includes/form_errors.html' with form=form %}
+                        {% for field in form %}
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field|a11y }}
+                            {% if field.help_text %}<div class="field-hint">{{ field.help_text|striptags }}</div>{% endif %}
+                            {% if field.errors %}<div class="field-error" id="error-{{ field.name }}">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                        <div class="col-12"><button type="submit" class="btn btn-honey btn-lg btn-touch w-100"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send Bulk Enquiry</button></div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="info-card reveal">
+                    <h2>Why request a quote?</h2>
+                    <ul class="check-list">
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Agreed pricing for larger quantities</li>
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Delivery arranged for your area</li>
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Products packed for resale or events</li>
+                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Advice from a local honey business</li>
+                    </ul>
+                    <div class="quick-actions">
+                        <a class="btn btn-outline-forest btn-touch" href="{{ business_whatsapp_url }}?text=Hello%2C%20I%20would%20like%20to%20discuss%20a%20bulk%20order." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp</a>
+                        <a class="btn btn-outline-forest btn-touch" href="tel:{{ business_phone|cut:' ' }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> Call us</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

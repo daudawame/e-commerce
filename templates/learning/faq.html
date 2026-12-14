@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Frequently Asked Questions | Malandula Learning Centre{% endblock %}
+{% block meta_description %}Find answers to common beekeeping, honey harvesting and beekeeping equipment questions from Malandula Enterprise.{% endblock %}
+{% block og_title %}Beekeeping FAQs | Malandula Learning Centre{% endblock %}
+{% block og_description %}Practical answers to beekeeping and honey questions from Malandula Enterprise.{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">{{ faq_schema|jsonld }}</script>
+{% endblock %}
+
+{% block content %}
+<!-- Page hero -->
+<section class="learning-hero learning-hero-compact">
+    <div class="learning-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-9">
+                <p class="section-eyebrow light reveal"><span></span> Learning Centre</p>
+                <h1 class="learning-hero-title reveal">Frequently asked <span>questions</span></h1>
+                <p class="learning-hero-lead reveal">Short, practical answers managed by Malandula Enterprise. Browse by topic or ask us directly if your question is not here.</p>
+                <div class="learning-hero-actions reveal">
+                    <a class="btn btn-honey" href="{% url 'learning:home' %}">Learning Home</a>
+                    <a class="btn btn-outline-light" href="{% url 'store:contact' %}">Ask Us a Question</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'learning/includes/centre_nav.html' %}
+
+<!-- FAQs -->
+<section class="learning-section">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Quick answers</p>
+                <h2>Questions we <em>hear often</em></h2>
+                <p>{% if total_faqs %}{{ total_faqs }} published answer{{ total_faqs|pluralize }} across our learning topics.{% else %}Answers will appear here as they are published.{% endif %}</p>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'learning:articles' %}">Browse Articles <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        {% if faq_groups %}
+        {% for group in faq_groups %}
+        <h3 class="learning-faq-group-title reveal">{% if group.category %}{{ group.category.name }}{% else %}General questions{% endif %}</h3>
+        <div class="accordion reveal" id="learning-faq-{% if group.category %}{{ group.category.slug }}{% else %}general{% endif %}">
+            {% for faq in group.faqs %}
+            <div class="accordion-item learning-faq-item">
+                <h4 class="accordion-header" id="faq-heading-{{ faq.pk }}">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-collapse-{{ faq.pk }}" aria-expanded="false" aria-controls="faq-collapse-{{ faq.pk }}">
+                        {{ faq.question }}
+                    </button>
+                </h4>
+                <div id="faq-collapse-{{ faq.pk }}" class="accordion-collapse collapse" data-bs-parent="#learning-faq-{% if group.category %}{{ group.category.slug }}{% else %}general{% endif %}" aria-labelledby="faq-heading-{{ faq.pk }}">
+                    <div class="accordion-body">{{ faq.answer|linebreaks }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="learning-empty reveal">
+            <span class="learning-empty-icon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span>
+            <h3>No published answers yet</h3>
+            <p>Our frequently asked questions are being prepared. Please check back soon, or contact us with your question.</p>
+            <a class="btn btn-forest" href="{% url 'store:contact' %}">Contact Us</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="cta-section cta-section-sm">
+    <div class="cta-overlay" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="cta-content reveal">
+            <p class="section-eyebrow light"><span></span> Still curious?</p>
+            <h2>We are here to <em>help</em></h2>
+            <p>Talk to our team in Dwangwa about beekeeping, honey and supplies.</p>
+            <div class="cta-actions">
+                <a class="btn btn-honey btn-lg" href="{% url 'store:contact' %}">Contact Malandula <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="btn btn-outline-light btn-lg" href="https://wa.me/265999324743" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp Us</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

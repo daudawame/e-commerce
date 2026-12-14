@@ -1,0 +1,141 @@
+{% load static %}
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Administrator navigation">
+    <div class="admin-brand">
+        <img src="{% static 'images/logo-mark.svg' %}" alt="" class="admin-brand-mark">
+        <div class="admin-brand-text">
+            <strong>Malandula</strong>
+            <span>Enterprise &amp; General Supplies</span>
+            <small>Administrator panel</small>
+        </div>
+        <button class="admin-sidebar-collapse" type="button" data-sidebar-toggle aria-label="Collapse sidebar">
+            <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
+        </button>
+    </div>
+
+    <nav class="admin-nav">
+        <span class="admin-nav-label">Workspace</span>
+        <a class="admin-nav-link {% if request.path == admin_links.dashboard %}is-active{% endif %}" href="{{ admin_links.dashboard }}">
+            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.sales %}is-active{% endif %}" href="{{ admin_links.sales }}">
+            <i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Sales overview</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.orders %}is-active{% endif %}" href="{{ admin_links.orders }}">
+            <i class="fa-solid fa-cart-arrow-down" aria-hidden="true"></i><span>Order management</span>
+            {% if admin_pending_orders %}<em class="admin-nav-badge">{{ admin_pending_orders }}</em>{% endif %}
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.inventory %}is-active{% endif %}" href="{{ admin_links.inventory }}">
+            <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><span>Inventory management</span>
+            {% if admin_low_stock_count %}<em class="admin-nav-badge">{{ admin_low_stock_count }}</em>{% endif %}
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.products %}is-active{% endif %}" href="{{ admin_links.products }}">
+            <i class="fa-solid fa-box-open" aria-hidden="true"></i><span>Product management</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.categories %}is-active{% endif %}" href="{{ admin_links.categories }}">
+            <i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Categories</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.customers %}is-active{% endif %}" href="{{ admin_links.customers }}">
+            <i class="fa-solid fa-users" aria-hidden="true"></i><span>Customers</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.wishlists %}is-active{% endif %}" href="{{ admin_links.wishlists }}">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i><span>Wishlists</span>
+        </a>
+
+        <span class="admin-nav-label">Selling</span>
+        <a class="admin-nav-link {% if request.path == admin_links.promotions %}is-active{% endif %}" href="{{ admin_links.promotions }}">
+            <i class="fa-solid fa-tags" aria-hidden="true"></i><span>Promotions</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.delivery_areas %}is-active{% endif %}" href="{{ admin_links.delivery_areas }}">
+            <i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Delivery areas</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.bulk_enquiries %}is-active{% endif %}" href="{{ admin_links.bulk_enquiries }}">
+            <i class="fa-solid fa-handshake" aria-hidden="true"></i><span>Bulk enquiries</span>
+            {% if admin_counts.bulk %}<em class="admin-nav-badge">{{ admin_counts.bulk }}</em>{% endif %}
+        </a>
+
+        <span class="admin-nav-label">Content</span>
+        <a class="admin-nav-link {% if request.path == admin_links.videos %}is-active{% endif %}" href="{{ admin_links.videos }}">
+            <i class="fa-solid fa-video" aria-hidden="true"></i><span>Video management</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.gallery %}is-active{% endif %}" href="{{ admin_links.gallery }}">
+            <i class="fa-solid fa-images" aria-hidden="true"></i><span>Gallery management</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.reviews %}is-active{% endif %}" href="{{ admin_links.reviews }}">
+            <i class="fa-solid fa-star" aria-hidden="true"></i><span>Product reviews</span>
+            {% if admin_counts.reviews %}<em class="admin-nav-badge">{{ admin_counts.reviews }}</em>{% endif %}
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.testimonials %}is-active{% endif %}" href="{{ admin_links.testimonials }}">
+            <i class="fa-regular fa-comment-dots" aria-hidden="true"></i><span>Testimonials</span>
+            {% if admin_counts.testimonials %}<em class="admin-nav-badge">{{ admin_counts.testimonials }}</em>{% endif %}
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.subscribers %}is-active{% endif %}" href="{{ admin_links.subscribers }}">
+            <i class="fa-regular fa-envelope-open" aria-hidden="true"></i><span>Subscribers</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.updates %}is-active{% endif %}" href="{{ admin_links.updates }}">
+            <i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span>Business updates</span>
+        </a>
+
+        <details class="admin-nav-group" open>
+            <summary class="admin-nav-label admin-nav-group-title">
+                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                <span>Learning management</span>
+                <i class="fa-solid fa-chevron-down admin-nav-group-chevron" aria-hidden="true"></i>
+            </summary>
+            <div class="admin-nav-submenu">
+                <a class="admin-nav-link admin-nav-sublink {% if request.path == admin_links.learning_overview %}is-active{% endif %}" href="{{ admin_links.learning_overview }}">
+                    <i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>Learning overview</span>
+                </a>
+                <a class="admin-nav-link admin-nav-sublink {% if request.path == admin_links.learning_materials %}is-active{% endif %}" href="{{ admin_links.learning_materials }}">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Learning materials</span>
+                </a>
+                <a class="admin-nav-link admin-nav-sublink {% if request.path == admin_links.tutorials %}is-active{% endif %}" href="{{ admin_links.tutorials }}">
+                    <i class="fa-solid fa-list-check" aria-hidden="true"></i><span>Tutorials</span>
+                </a>
+                <a class="admin-nav-link admin-nav-sublink {% if request.path == admin_links.video_tutorials %}is-active{% endif %}" href="{{ admin_links.video_tutorials }}">
+                    <i class="fa-solid fa-video" aria-hidden="true"></i><span>Video tutorials</span>
+                </a>
+                <a class="admin-nav-link admin-nav-sublink {% if request.path == admin_links.programmes %}is-active{% endif %}" href="{{ admin_links.programmes }}">
+                    <i class="fa-solid fa-diagram-project" aria-hidden="true"></i><span>Training programmes</span>
+                </a>
+                <a class="admin-nav-link admin-nav-sublink {% if request.path == admin_links.sessions %}is-active{% endif %}" href="{{ admin_links.sessions }}">
+                    <i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span>Training sessions</span>
+                </a>
+                <a class="admin-nav-link admin-nav-sublink {% if request.path == admin_links.bookings %}is-active{% endif %}" href="{{ admin_links.bookings }}">
+                    <i class="fa-solid fa-ticket" aria-hidden="true"></i><span>Booking management</span>
+                    {% if admin_counts.pending_bookings %}<em class="admin-nav-badge">{{ admin_counts.pending_bookings }}</em>{% endif %}
+                </a>
+                <a class="admin-nav-link admin-nav-sublink {% if request.path == admin_links.learning_reports %}is-active{% endif %}" href="{{ admin_links.learning_reports }}">
+                    <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Learning reports</span>
+                </a>
+            </div>
+        </details>
+
+        <span class="admin-nav-label">Insights</span>
+        <a class="admin-nav-link {% if request.path == admin_links.reports %}is-active{% endif %}" href="{{ admin_links.reports }}">
+            <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Reports &amp; analytics</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.messages %}is-active{% endif %}" href="{{ admin_links.messages }}">
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Messages</span>
+            {% if admin_unread_messages %}<em class="admin-nav-badge">{{ admin_unread_messages }}</em>{% endif %}
+        </a>
+
+        <span class="admin-nav-label">Account</span>
+        <a class="admin-nav-link {% if request.path == admin_links.settings %}is-active{% endif %}" href="{{ admin_links.settings }}">
+            <i class="fa-solid fa-gear" aria-hidden="true"></i><span>Settings</span>
+        </a>
+        <a class="admin-nav-link {% if request.path == admin_links.business_info %}is-active{% endif %}" href="{{ admin_links.business_info }}">
+            <i class="fa-solid fa-address-card" aria-hidden="true"></i><span>Business information</span>
+        </a>
+        <a class="admin-nav-link" href="{{ admin_links.logout }}">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span>Logout</span>
+        </a>
+    </nav>
+
+    <div class="admin-sidebar-foot">
+        <a href="{{ admin_links.shop }}" target="_blank" rel="noopener">
+            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            <span>View live shop</span>
+        </a>
+        <small>{{ business_location }}</small>
+    </div>
+</aside>

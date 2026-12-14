@@ -1,0 +1,23 @@
+<div class="gallery-lightbox" id="galleryLightbox" hidden role="dialog" aria-modal="true" aria-labelledby="galleryLightboxTitle" aria-describedby="galleryLightboxDescription">
+    <div class="gallery-lightbox-backdrop" data-lightbox-close aria-hidden="true"></div>
+    <div class="gallery-lightbox-dialog" role="document">
+        <button class="gallery-lightbox-close" type="button" data-lightbox-close aria-label="Close photo viewer">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <div class="gallery-lightbox-stage">
+            <button class="gallery-lightbox-nav gallery-lightbox-prev" type="button" data-lightbox-prev aria-label="Previous photo">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <img class="gallery-lightbox-image" data-lightbox-image src="" alt="">
+            <button class="gallery-lightbox-nav gallery-lightbox-next" type="button" data-lightbox-next aria-label="Next photo">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="gallery-lightbox-caption">
+            <span class="gallery-lightbox-category" data-lightbox-category></span>
+            <h2 id="galleryLightboxTitle" data-lightbox-title></h2>
+            <p id="galleryLightboxDescription" data-lightbox-description></p>
+            <span class="gallery-lightbox-counter" data-lightbox-counter></span>
+        </div>
+    </div>
+</div>

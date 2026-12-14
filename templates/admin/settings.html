@@ -1,0 +1,46 @@
+{% extends "admin/dashboard_base.html" %}
+
+{% block bodyclass %}page-settings{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Account</span>
+            <h1>Settings</h1>
+            <p>Manage your administrator account and dashboard preferences.</p>
+        </div>
+    </header>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Administrator profile</h2><p>Signed in as {% firstof request.user.first_name request.user.username %}</p></div></header>
+            <ul class="dash-activity-list">
+                <li><span class="dash-activity-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span><span><strong>Username</strong><small>{{ request.user.username }}</small></span></li>
+                <li><span class="dash-activity-icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span><span><strong>Email</strong><small>{{ request.user.email|default:"No email on file" }}</small></span></li>
+                <li><span class="dash-activity-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><span><strong>Access level</strong><small>{% if request.user.is_superuser %}Superuser{% else %}Staff administrator{% endif %}</small></span></li>
+            </ul>
+            <div class="dash-page-head-actions dash-settings-actions">
+                <a class="dash-btn dash-btn-primary" href="{{ links.password_change }}"><i class="fa-solid fa-key" aria-hidden="true"></i> Change password</a>
+                <a class="dash-btn dash-btn-ghost" href="{% url 'admin:auth_user_change' request.user.pk %}"><i class="fa-solid fa-user-gear" aria-hidden="true"></i> Edit account</a>
+            </div>
+        </article>
+
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Dashboard preferences</h2><p>Appearance and navigation</p></div></header>
+            <div class="dash-setting-row">
+                <span><strong>Compact sidebar</strong><small>Collapse the navigation to give charts more room. Your choice is remembered on this device.</small></span>
+                <button class="dash-btn dash-btn-ghost" type="button" data-sidebar-toggle>Toggle sidebar</button>
+            </div>
+            <div class="dash-setting-row">
+                <span><strong>Live shop</strong><small>Open the customer-facing website in a new tab.</small></span>
+                <a class="dash-btn dash-btn-ghost" href="{{ links.shop }}" target="_blank" rel="noopener">View shop</a>
+            </div>
+            <div class="dash-setting-row">
+                <span><strong>Data export</strong><small>Download live orders or products as CSV files.</small></span>
+                <a class="dash-btn dash-btn-ghost" href="{{ links.export_orders }}">Orders CSV</a>
+            </div>
+        </article>
+    </section>
+</div>
+{% endblock %}

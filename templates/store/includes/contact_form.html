@@ -1,0 +1,54 @@
+{% load store_extras %}
+<form method="post" action="{% url 'store:contact' %}" class="contact-form" novalidate>
+    {% csrf_token %}
+    {% include 'store/includes/form_errors.html' with form=form %}
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.name.id_for_label }}">{{ form.name.label }} <span class="req">*</span></label>
+            {{ form.name|a11y }}
+            {% if form.name.errors %}<div class="field-error" id="error-name">{{ form.name.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+            {{ form.phone|a11y }}
+            {% if form.phone.errors %}<div class="field-error" id="error-phone">{{ form.phone.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email|a11y }}
+            {% if form.email.errors %}<div class="field-error" id="error-email">{{ form.email.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="{{ form.enquiry_type.id_for_label }}">Enquiry type</label>
+            {{ form.enquiry_type|a11y }}
+            {% if form.enquiry_type.errors %}<div class="field-error" id="error-enquiry_type">{{ form.enquiry_type.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="{{ form.order_reference.id_for_label }}">Order number (optional)</label>
+            {{ form.order_reference|a11y }}
+            {% if form.order_reference.errors %}<div class="field-error" id="error-order_reference">{{ form.order_reference.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="{{ form.product.id_for_label }}">Product (optional)</label>
+            {{ form.product|a11y }}
+            {% if form.product.errors %}<div class="field-error" id="error-product">{{ form.product.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.subject.id_for_label }}">{{ form.subject.label }} <span class="req">*</span></label>
+            {{ form.subject|a11y }}
+            {% if form.subject.errors %}<div class="field-error" id="error-subject">{{ form.subject.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="{{ form.message.id_for_label }}">{{ form.message.label }} <span class="req">*</span></label>
+            {{ form.message|a11y }}
+            {% if form.message.errors %}<div class="field-error" id="error-message">{{ form.message.errors|striptags }}</div>{% endif %}
+        </div>
+        <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <p class="form-privacy"><i class="fa-solid fa-lock" aria-hidden="true"></i> Your details are only used to reply to your message.</p>
+            <button type="submit" class="btn btn-forest">
+                Send Message <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications | Malandula Enterprise{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative"><h1>Notifications</h1><p>Updates about your orders and account.</p></div>
+</section>
+<section class="section">
+    <div class="container">
+        {% for notification in page_obj %}
+        <div class="notification-item {% if not notification.is_read %}is-unread{% endif %} reveal">
+            <div class="section-title-row">
+                <h2 class="h5 mb-0">{{ notification.title }}</h2>
+                <small class="text-muted">{{ notification.created_at|date:"j F Y, H:i" }}</small>
+            </div>
+            <p>{{ notification.message }}</p>
+            <div class="quick-actions">
+                {% if notification.related_url %}<a class="btn btn-outline-forest btn-touch" href="{{ notification.related_url }}">View order</a>{% endif %}
+                {% if not notification.is_read %}
+                <form method="post" action="{% url 'store:notification_read' notification.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-forest btn-touch">Mark as read</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="info-card"><p class="mb-0">You have no notifications yet.</p></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

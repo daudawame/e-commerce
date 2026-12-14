@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}My Account | Malandula Enterprise{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <h1>Hello, {{ request.user.get_username }}</h1>
+        <p>Manage your details, addresses, orders and notifications.</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container profile-grid">
+        <div>
+            <div class="form-card reveal">
+                <h2>Profile details</h2>
+                <form method="post" class="form-grid" novalidate>
+                    {% csrf_token %}
+                    {% include 'store/includes/form_errors.html' with form=form %}
+                    {% for field in form %}
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field|a11y }}
+                        {% if field.errors %}<div class="field-error" id="error-{{ field.name }}">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="col-12 quick-actions">
+                        <button type="submit" class="btn btn-honey btn-lg btn-touch">Save Changes</button>
+                        <a class="btn btn-outline-forest btn-lg btn-touch" href="{% url 'store:change_password' %}">Change Password</a>
+                        {% if request.user.is_staff %}
+                        <a class="btn btn-outline-forest btn-lg btn-touch" href="{% url 'admin:index' %}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Admin Dashboard</a>
+                        {% endif %}
+                    </div>
+                </form>
+                <form method="post" action="{% url 'store:logout' %}" class="mt-3">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-touch"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>
+                </form>
+            </div>
+
+            <div class="info-card reveal">
+                <div class="section-title-row">
+                    <h2>Delivery addresses</h2>
+                    <a class="btn btn-forest btn-touch" href="{% url 'store:address_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add address</a>
+                </div>
+                {% for address in addresses %}
+                <div class="address-card {% if address.is_default %}is-default{% endif %}">
+                    <div class="section-title-row">
+                        <h3 class="h6 mb-0">{{ address.get_label_display }} — {{ address.recipient_name }}{% if address.is_default %} <span class="promo-tag">Default</span>{% endif %}</h3>
+                    </div>
+                    <p class="mb-1">{{ address.address_line }}</p>
+                    <p class="mb-1">{{ address.delivery_area.name }} · {{ address.phone }}</p>
+                    {% if address.delivery_instructions %}<p class="text-muted mb-1">{{ address.delivery_instructions }}</p>{% endif %}
+                    <div class="quick-actions">
+                        <a class="btn btn-outline-forest btn-touch" href="{% url 'store:address_update' address.id %}">Edit</a>
+                        <form method="post" action="{% url 'store:address_delete' address.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-touch" onclick="return confirm('Remove this address?');">Remove</button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted mb-0">No saved addresses yet. Add one to check out faster.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <div class="info-card reveal">
+                <div class="section-title-row">
+                    <h2>Recent orders</h2>
+                    <a href="{% url 'store:order_history' %}">All orders</a>
+                </div>
+                {% for order in orders %}
+                <div class="d-flex justify-content-between gap-2 border-bottom py-2">
+                    <div><strong>{{ order.reference }}</strong><br><small class="text-muted">{{ order.created_at|date:"j M Y" }}</small></div>
+                    <span class="status-pill">MK {{ order.total|mwk }}</span>
+                </div>
+                {% empty %}
+                <p class="text-muted mb-0">No orders yet.</p>
+                {% endfor %}
+                <div class="quick-actions">
+                    <a class="btn btn-outline-forest btn-touch" href="{% url 'store:track_order' %}">Track an order</a>
+                </div>
+            </div>
+
+            <div class="info-card reveal">
+                <div class="section-title-row">
+                    <h2>Notifications</h2>
+                    <a href="{% url 'store:notifications' %}">All</a>
+                </div>
+                {% for notification in notifications %}
+                <div class="notification-item {% if not notification.is_read %}is-unread{% endif %}">
+                    <strong>{{ notification.title }}</strong>
+                    <p class="mb-1">{{ notification.message|truncatechars:110 }}</p>
+                    <small class="text-muted">{{ notification.created_at|date:"j M Y, H:i" }}</small>
+                    {% if not notification.is_read %}
+                    <form method="post" action="{% url 'store:notification_read' notification.id %}" class="mt-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-forest">Mark as read</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted mb-0">No notifications yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

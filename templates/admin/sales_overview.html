@@ -1,0 +1,70 @@
+{% extends "admin/dashboard_base.html" %}
+{% load store_extras %}
+
+{% block bodyclass %}page-sales{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Analytics</span>
+            <h1>Sales overview</h1>
+            <p>Revenue from orders placed through the shop, excluding cancelled orders.</p>
+        </div>
+        <a class="dash-btn dash-btn-primary" href="{{ links.export_orders }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Export orders</a>
+    </header>
+
+    <section class="dash-stats dash-stats-four" aria-label="Sales summary">
+        {% include "admin/includes/stat_card.html" with tone='blue' label='Today' value=chart_data.totals.today currency=True icon='fa-clock' note='Revenue today' %}
+        {% include "admin/includes/stat_card.html" with tone='purple' label='Last 7 days' value=chart_data.totals.week currency=True icon='fa-chart-line' note='Weekly revenue' %}
+        {% include "admin/includes/stat_card.html" with tone='orange' label='Last 30 days' value=chart_data.totals.month currency=True icon='fa-calendar-days' note='Monthly revenue' %}
+        {% include "admin/includes/stat_card.html" with tone='grey' label='Last 12 months' value=chart_data.totals.year currency=True icon='fa-chart-column' note='Yearly revenue' %}
+    </section>
+
+    <article class="dash-panel">
+        <header class="dash-panel-head">
+            <div><h2>Revenue trend</h2><p>Switch between daily, weekly, monthly and yearly views</p></div>
+            <label class="dash-select">
+                <span class="visually-hidden">Sales period</span>
+                <select id="salesRange" aria-label="Sales period">
+                    <option value="today">Today</option>
+                    <option value="week" selected>Last 7 days</option>
+                    <option value="month">Last 30 days</option>
+                    <option value="year">Last 12 months</option>
+                </select>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </label>
+        </header>
+        <div class="dash-chart-box dash-chart-box-large">
+            <canvas id="salesChart" aria-label="Revenue chart" role="img"></canvas>
+            <p class="dash-chart-fallback">Chart unavailable offline. Figures are shown above.</p>
+        </div>
+    </article>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Top selling products</h2><p>Units sold and sales value</p></div><a class="dash-link" href="{{ links.products }}">View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+            {% if top_products %}
+            <div class="dash-table-wrap"><table class="dash-table">
+                <thead><tr><th>Product</th><th>Units</th><th>Sales value</th><th>Stock</th></tr></thead>
+                <tbody>{% for product in top_products %}
+                <tr><td><a class="dash-product" href="{{ product.url }}"><img src="{{ product.image }}" alt="" loading="lazy"><span>{{ product.name }}</span></a></td><td>{{ product.units_sold }}</td><td>MK {{ product.sales_value|mwk }}</td><td>{{ product.stock }}</td></tr>
+                {% endfor %}</tbody>
+            </table></div>
+            {% else %}<p class="dash-empty">No sales recorded yet.</p>{% endif %}
+        </article>
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Recent orders</h2><p>Latest recognised checkouts</p></div><a class="dash-link" href="{{ links.orders }}">View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+            {% if recent_orders %}
+            <div class="dash-table-wrap"><table class="dash-table">
+                <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+                <tbody>{% for order in recent_orders|slice:":6" %}
+                <tr><td><a href="{{ order.url }}">{{ order.reference }}</a></td><td>{{ order.customer }}</td><td>MK {{ order.total|mwk }}</td><td>{% include "admin/includes/status_badge.html" with status_key=order.status_key label=order.status %}</td></tr>
+                {% endfor %}</tbody>
+            </table></div>
+            {% else %}<p class="dash-empty">No orders yet.</p>{% endif %}
+        </article>
+    </section>
+</div>
+{{ chart_data|json_script:"malandula-dashboard-data" }}
+{% endblock %}

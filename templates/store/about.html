@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us | Malandula Enterprise and General Supplies{% endblock %}
+{% block meta_description %}Learn about Malandula Enterprise and General Supplies, a Malawian business in Dwangwa producing pure natural honey and supporting local beekeepers.{% endblock %}
+{% block og_title %}About Malandula Enterprise{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">About Us</span>
+        </nav>
+        <h1>About Malandula</h1>
+        <p>A Malawian family business built on good honey, good beekeeping and good relationships.</p>
+    </div>
+</section>
+
+<section class="section about-story-section">
+    <div class="container">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-6">
+                <div class="about-media about-media-tall reveal">
+                    <div class="about-frame" aria-hidden="true"></div>
+                    <img src="{% static 'images/about.jpg' %}" alt="Beekeepers working together in an apiary" class="about-img" width="1200" height="1800" loading="lazy">
+                    <img src="{% static 'images/gallery/harvest.jpg' %}" alt="A beekeeper holding a fresh frame of honeycomb" class="about-img-small" width="1000" height="668" loading="lazy">
+                    <div class="about-natural">
+                        <strong>100%</strong>
+                        <span>Natural<br>Honey</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="section-head reveal">
+                    <p class="section-eyebrow"><span></span> Our Story</p>
+                    <h2>From Dwangwa,<br><em>with sweetness</em></h2>
+                    <p>
+                        {{ business.about_text|default:"Malandula Enterprise and General Supplies is a Malawian business based at Dwangwa Trading Centre in Nkhotakota District. We specialise in beekeeping, natural honey production, beekeeping equipment and general supplies." }}
+                    </p>
+                </div>
+                <div class="about-copy reveal">
+                    <p>
+                        Our journey is closely tied to the people and woodlands around us. We work with
+                        local beekeepers, value the knowledge they carry and help turn good beekeeping
+                        into a reliable source of income for families in our community.
+                    </p>
+                    <p>
+                        For our customers, that means honey that is genuinely natural, products that are
+                        practical and a team that is always happy to share advice. Whether you need a jar
+                        for your kitchen, a hive for your farm or a bulk supply for your business, we are
+                        here to help.
+                    </p>
+                    <div class="owner-signature">
+                        <div class="owner-avatar"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></div>
+                        <div>
+                            <strong>Yasin Rasheed Malandula</strong>
+                            <span>Owner, Malandula Enterprise and General Supplies</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section values-section">
+    <div class="container">
+        <div class="section-head center reveal">
+            <p class="section-eyebrow"><span></span> What Guides Us <span></span></p>
+            <h2>Our mission, vision &amp; promise</h2>
+            <p>Everything we do comes back to quality, community and care for the natural world.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 reveal">
+                <div class="value-card">
+                    <div class="value-icon"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></div>
+                    <h3>Our Mission</h3>
+                    <p>To produce and supply honest, high-quality honey and beekeeping products while creating opportunities for local beekeepers.</p>
+                </div>
+            </div>
+            <div class="col-md-4 reveal">
+                <div class="value-card">
+                    <div class="value-icon"><i class="fa-solid fa-eye" aria-hidden="true"></i></div>
+                    <h3>Our Vision</h3>
+                    <p>To be a trusted name in Malawian honey and beekeeping — known for quality, fairness and a genuine love for the craft.</p>
+                </div>
+            </div>
+            <div class="col-md-4 reveal">
+                <div class="value-card">
+                    <div class="value-icon"><i class="fa-solid fa-handshake-angle" aria-hidden="true"></i></div>
+                    <h3>Our Promise</h3>
+                    <p>Natural products, fair prices and friendly service. If you have a question, we will give you a straight answer.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section about-values-section">
+    <div class="container">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-6">
+                <div class="section-head reveal">
+                    <p class="section-eyebrow"><span></span> Our Values</p>
+                    <h2>Good business should<br><em>feel good too</em></h2>
+                    <p>We believe a business can be successful and still be rooted in respect — for customers,
+                        for beekeepers and for the environment we all share.</p>
+                </div>
+                <div class="values-list reveal">
+                    <div class="values-list-item">
+                        <span><i class="fa-solid fa-leaf" aria-hidden="true"></i></span>
+                        <div><h3>Natural first</h3><p>We keep our honey as close to nature as possible — no unnecessary processing or additives.</p></div>
+                    </div>
+                    <div class="values-list-item">
+                        <span><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span>
+                        <div><h3>Fair and honest</h3><p>Clear prices, straightforward advice and no surprises when you order.</p></div>
+                    </div>
+                    <div class="values-list-item">
+                        <span><i class="fa-solid fa-people-roof" aria-hidden="true"></i></span>
+                        <div><h3>Community minded</h3><p>We support local beekeepers and want the benefits of beekeeping to stay in our community.</p></div>
+                    </div>
+                    <div class="values-list-item">
+                        <span><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
+                        <div><h3>Care for nature</h3><p>Healthy bees depend on healthy landscapes. We promote responsible, sustainable beekeeping.</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="about-quote reveal">
+                    <div class="quote-mark" aria-hidden="true"><i class="fa-solid fa-quote-left"></i></div>
+                    <blockquote>
+                        “We want every customer to taste the care that goes into our honey — and every
+                        beekeeper to feel that they have a partner they can rely on.”
+                    </blockquote>
+                    <div class="quote-author">
+                        <strong>Yasin Rasheed Malandula</strong>
+                        <span>Founder &amp; Owner</span>
+                    </div>
+                    <div class="quote-image">
+                        <img src="{% static 'images/gallery/bee-flower.jpg' %}" alt="A bee collecting pollen from a flower" width="1000" height="667" loading="lazy">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if testimonials %}
+<section class="section related-section">
+    <div class="container">
+        <div class="section-head center reveal">
+            <p class="section-eyebrow"><span></span> Customer Words <span></span></p>
+            <h2>Approved testimonials</h2>
+            <p>Published only from real customers and approved by our team.</p>
+        </div>
+        <div class="card-grid">
+            {% for testimonial in testimonials %}
+            <div class="trust-card reveal">
+                <strong>{{ testimonial.name }}{% if testimonial.business %} · {{ testimonial.business }}{% endif %}</strong>
+                {% if testimonial.location %}<small class="text-muted d-block">{{ testimonial.location }}</small>{% endif %}
+                <p class="mt-2 mb-0">{{ testimonial.message|linebreaksbr }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item reveal">
+                <strong>100%</strong>
+                <span>Natural honey</span>
+            </div>
+            <div class="stat-item reveal">
+                <strong>Retail</strong>
+                <span>Jars for homes and gifts</span>
+            </div>
+            <div class="stat-item reveal">
+                <strong>Bulk</strong>
+                <span>Supply for shops and groups</span>
+            </div>
+            <div class="stat-item reveal">
+                <strong>Dwangwa</strong>
+                <span>Proudly based in Malawi</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section cta-section-sm">
+    <div class="cta-overlay" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="cta-content reveal">
+            <h2>Come and taste the difference.</h2>
+            <p>Visit us at Dwangwa Trading Centre or order online for collection and delivery.</p>
+            <div class="cta-actions">
+                <a class="btn btn-honey btn-lg" href="{% url 'store:shop' %}">Shop Now <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="btn btn-outline-light btn-lg" href="{% url 'store:contact' %}">Contact Us</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}My Wishlist | Malandula Enterprise{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative"><h1>My wishlist</h1><p>Save favourites and move them to your cart when you are ready.</p></div>
+</section>
+<section class="section">
+    <div class="container wishlist-grid">
+        {% for item in items %}
+        {% with product=item.product %}
+        <div class="wishlist-card reveal">
+            <a href="{{ product.get_absolute_url }}">
+                <img src="{{ product.image_url }}" {% if product.image_srcset %}srcset="{{ product.image_srcset }}" sizes="{{ product.image_sizes }}"{% endif %} alt="{{ product.name }}" loading="lazy" decoding="async">
+            </a>
+            <h2 class="h5 mt-3"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h2>
+            <p class="product-price mb-2"><span class="price-currency">MK</span> {{ product.display_price|mwk }}{% if product.on_offer %}<span class="price-old">MK {{ product.price|mwk }}</span>{% endif %}</p>
+            <div class="quick-actions">
+                <form method="post" action="{% url 'store:wishlist_to_cart' product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-forest btn-touch" {% if not product.in_stock %}disabled{% endif %}><i class="fa-solid fa-cart-plus" aria-hidden="true"></i> Move to cart</button>
+                </form>
+                <form method="post" action="{% url 'store:wishlist_remove' product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-touch">Remove</button>
+                </form>
+            </div>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="empty-state reveal">
+            <div class="empty-icon"><i class="fa-regular fa-heart" aria-hidden="true"></i></div>
+            <h2>Your wishlist is empty</h2>
+            <p>Log in and tap the heart on any product to save it here.</p>
+            <a class="btn btn-honey btn-lg" href="{% url 'store:shop' %}">Browse Products</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

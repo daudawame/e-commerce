@@ -1,0 +1,21 @@
+<article class="learning-session-card reveal">
+    <div class="learning-session-date" aria-hidden="true">
+        <span>{{ session.date|date:"M" }}</span>
+        <strong>{{ session.date|date:"d" }}</strong>
+        <small>{{ session.date|date:"Y" }}</small>
+    </div>
+    <div class="learning-session-body">
+        <span class="learning-session-programme">{{ session.programme.name }}</span>
+        <h3>{{ session.title }}</h3>
+        <ul class="learning-session-facts">
+            <li><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ session.start_time|time:"g:i A" }} – {{ session.end_time|time:"g:i A" }}</li>
+            <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ session.location }}</li>
+            <li><i class="fa-solid fa-users" aria-hidden="true"></i> {% if session.available_seats %}{{ session.available_seats }} of {{ session.max_participants }} places left{% else %}Fully booked{% endif %}</li>
+        </ul>
+        {% if session.is_bookable %}
+        <a class="btn btn-forest" href="{% url 'learning:book' %}?programme={{ session.programme.slug }}&amp;session={{ session.pk }}">Book This Session <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        {% else %}
+        <span class="learning-session-closed"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Booking closed</span>
+        {% endif %}
+    </div>
+</article>

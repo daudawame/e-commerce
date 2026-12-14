@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Video Categories | Malandula Enterprise{% endblock %}
+{% block meta_description %}Browse Malandula video categories: beekeeping, honey production and sustainable agriculture.{% endblock %}
+{% block og_title %}Video Categories | Malandula Enterprise{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/videos.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="video-hero video-hero-compact">
+    <div class="video-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <p class="section-eyebrow light reveal"><span></span> Explore topics</p>
+        <h1 class="video-hero-title reveal">Video <span>categories</span></h1>
+        <p class="video-hero-lead reveal">Jump straight to the topic you are interested in.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if categories %}
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-md-6 col-lg-4">
+                <a class="video-category-card reveal" href="{{ category.get_absolute_url }}">
+                    <span class="video-category-icon"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></span>
+                    <h2>{{ category.name }}</h2>
+                    <p>{{ category.description|default:"Watch videos in this category." }}</p>
+                    <span class="video-category-count">{{ category.video_count }} video{{ category.video_count|pluralize }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="video-empty reveal">
+            <span class="video-empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></span>
+            <h3>No categories yet</h3>
+            <p>Categories will appear here once videos are published.</p>
+            <a class="btn btn-forest" href="{% url 'videos:home' %}">Back to videos</a>
+        </div>
+        {% endif %}
+
+        <div class="video-back reveal">
+            <a href="{% url 'videos:home' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to all videos</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

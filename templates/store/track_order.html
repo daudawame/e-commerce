@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Track Your Order | Malandula Enterprise{% endblock %}
+{% block meta_description %}Check the progress of your Malandula Enterprise order using your order number and phone number.{% endblock %}
+{% block og_title %}Track Your Order | Malandula Enterprise{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <h1>Track an order</h1>
+        <p>Enter the order number from your confirmation and the phone number used when ordering.</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="form-card reveal">
+                    <form method="post" class="form-grid" novalidate>
+                        {% csrf_token %}
+                        {% include 'store/includes/form_errors.html' with form=form %}
+                        {% for field in form %}
+                        <div class="col-12">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field|a11y }}
+                            {% if field.errors %}<div class="field-error" id="error-{{ field.name }}">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                        <div class="col-12"><button type="submit" class="btn btn-honey btn-lg btn-touch w-100"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Check Status</button></div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                {% if result %}
+                <div class="tracking-card reveal">
+                    <div class="section-title-row">
+                        <div>
+                            <p class="section-eyebrow"><span></span> Order {{ result.reference }}</p>
+                            <h2>{{ result.full_name }}</h2>
+                        </div>
+                        <span class="status-pill {% if result.status == 'delivered' %}status-success{% elif result.status == 'cancelled' %}status-danger{% else %}status-warning{% endif %}">{{ result.get_status_display }}</span>
+                    </div>
+                    <p class="text-muted mb-0">Placed {{ result.created_at|date:"j F Y, H:i" }} · Delivery area: {{ result.delivery_area.name|default:result.location }}</p>
+                    {% include 'store/includes/tracking_timeline.html' with order=result %}
+                    <div class="quick-actions">
+                        {% if result.delivery_area and result.delivery_area.instructions %}
+                        <p class="field-hint w-100">{{ result.delivery_area.instructions }}</p>
+                        {% endif %}
+                        <a class="btn btn-outline-forest btn-touch" href="{% url 'store:contact' %}?order={{ result.reference }}">Ask about this order</a>
+                        {% if request.user.is_authenticated and result.user_id == request.user.id %}
+                        <a class="btn btn-outline-forest btn-touch" href="{% url 'store:order_detail' result.reference %}">Full order details</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="info-card reveal">
+                    <h2>How tracking works</h2>
+                    <p>After an order is received, our team confirms it, prepares the items and arranges delivery. The timeline above updates when an administrator changes the order status.</p>
+                    <p class="mb-0"><strong>No account needed.</strong> Keep your order number and phone number safe.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | Malandula Learning Centre{% endblock %}
+{% block meta_description %}{{ page_subtitle }} Browse beekeeping articles, tutorials and guides from Malandula Enterprise.{% endblock %}
+{% block og_title %}{{ page_title }} | Malandula Learning Centre{% endblock %}
+{% block og_description %}{{ page_subtitle }}{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Page hero -->
+<section class="learning-hero learning-hero-compact">
+    <div class="learning-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-9">
+                <p class="section-eyebrow light reveal"><span></span> Learning Centre</p>
+                <h1 class="learning-hero-title reveal">{{ page_title }}</h1>
+                <p class="learning-hero-lead reveal">{{ page_subtitle }}</p>
+                <div class="learning-hero-actions reveal">
+                    <a class="btn btn-honey" href="{% url 'learning:home' %}">Learning Home</a>
+                    <a class="btn btn-outline-light" href="{% url 'learning:book' %}">Book a Session</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'learning/includes/centre_nav.html' %}
+
+<!-- Learning library -->
+<section class="learning-section">
+    <div class="container">
+        <form class="learning-filters reveal" method="get" action="{{ request.path }}" role="search">
+            <div class="learning-search-box">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <label class="visually-hidden" for="learning-search">Search learning content</label>
+                <input id="learning-search" type="search" name="q" value="{{ query }}" placeholder="Search articles, tutorials and guides..." autocomplete="off">
+                <button type="submit" class="btn btn-forest">Search</button>
+            </div>
+            <div class="learning-sort-box">
+                <label class="visually-hidden" for="learning-sort">Sort articles</label>
+                <select id="learning-sort" class="auto-submit" name="sort">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+                    <option value="title" {% if sort == 'title' %}selected{% endif %}>Title A–Z</option>
+                </select>
+            </div>
+        </form>
+
+        <div class="learning-chips reveal">
+            <a class="learning-chip {% if not active_category and not active_format and not active_materials %}active{% endif %}" href="{% url 'learning:articles' %}">All Articles</a>
+            <a class="learning-chip {% if active_materials %}active{% endif %}" href="{% url 'learning:materials' %}">Learning Materials</a>
+            <a class="learning-chip {% if active_format == 'tutorial' %}active{% endif %}" href="{% url 'learning:tutorials' %}">Tutorials</a>
+            {% for category in categories %}
+            <a class="learning-chip {% if active_category.pk == category.pk %}active{% endif %}" href="{{ category.get_absolute_url }}">{{ category.name }} <span>{{ category.article_count }}</span></a>
+            {% endfor %}
+        </div>
+
+        <div class="learning-results-count reveal">
+            <p>{% if query %}Results for <strong>“{{ query }}”</strong>{% else %}Showing {{ page_obj.paginator.count }} article{{ page_obj.paginator.count|pluralize }}{% endif %}</p>
+            {% if query or sort != 'newest' %}<a href="{{ request.path }}">Clear filters</a>{% endif %}
+        </div>
+
+        {% if articles %}
+        <div class="row g-4">
+            {% for article in articles %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'learning/includes/article_card.html' with article=article %}
+            </div>
+            {% endfor %}
+        </div>
+        {% include 'learning/includes/pagination.html' %}
+        {% else %}
+        <div class="learning-empty reveal">
+            <span class="learning-empty-icon"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></span>
+            <h3>No articles found</h3>
+            <p>{% if query %}We could not find learning content matching “{{ query }}”. Try another search or browse all articles.{% else %}New learning content is being prepared. Please check back soon.{% endif %}</p>
+            <a class="btn btn-forest" href="{% url 'learning:articles' %}">Browse All Articles</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="cta-section cta-section-sm">
+    <div class="cta-overlay" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="cta-content reveal">
+            <p class="section-eyebrow light"><span></span> Need guidance?</p>
+            <h2>Ask the <em>Malandula team</em></h2>
+            <p>Cannot find the answer you need? Get in touch and we will point you in the right direction.</p>
+            <div class="cta-actions">
+                <a class="btn btn-honey btn-lg" href="{% url 'store:contact' %}">Contact Us <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="btn btn-outline-light btn-lg" href="{% url 'learning:home' %}">Learning Home</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

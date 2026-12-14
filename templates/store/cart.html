@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Your Cart | Malandula Enterprise{% endblock %}
+{% block meta_description %}Review the honey and beekeeping supplies in your Malandula Enterprise cart.{% endblock %}
+{% block og_title %}Your Cart | Malandula Enterprise{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/shop.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Cart</span>
+        </nav>
+        <h1>Your Cart</h1>
+        <p>Review your items before checking out.</p>
+    </div>
+</section>
+
+<section class="section cart-section">
+    <div class="container">
+        {% if cart|length %}
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-8">
+                <div class="cart-list reveal">
+                    <div class="cart-list-head d-none d-md-grid">
+                        <span>Product</span>
+                        <span>Price</span>
+                        <span>Quantity</span>
+                        <span>Total</span>
+                        <span></span>
+                    </div>
+
+                    {% for item in cart %}
+                    <div class="cart-item">
+                        <div class="cart-product">
+                            <a href="{{ item.product.get_absolute_url }}" class="cart-thumb">
+                                <img src="{{ item.product.image_url }}"
+                                     {% if item.product.image_srcset %}srcset="{{ item.product.image_srcset }}" sizes="96px"{% endif %}
+                                     {% if item.product.image_width %}width="{{ item.product.image_width }}" height="{{ item.product.image_height }}"{% endif %}
+                                     alt="{{ item.product.name }}" loading="lazy" decoding="async">
+                            </a>
+                            <div>
+                                <span class="product-category">{{ item.product.category.name }}</span>
+                                <h2><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h2>
+                                <p>{{ item.product.unit }}</p>
+                                <form method="post" action="{% url 'store:cart_remove' item.product.id %}" class="cart-remove-mobile">
+                                    {% csrf_token %}
+                                    <button type="submit" class="remove-link"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Remove</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="cart-price" data-label="Price">
+                            <span class="d-md-none">Price: </span>MK {{ item.price|mwk }}
+                        </div>
+
+                        <div class="cart-qty" data-label="Quantity">
+                            <form method="post" action="{% url 'store:cart_update' item.product.id %}" class="cart-qty-form" data-cart-update>
+                                {% csrf_token %}
+                                <div class="quantity-control quantity-control-sm" data-quantity>
+                                    <button type="button" class="qty-btn" data-qty-minus aria-label="Decrease quantity"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" aria-label="Quantity for {{ item.product.name }}" data-qty-input>
+                                    <button type="button" class="qty-btn" data-qty-plus aria-label="Increase quantity"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                                </div>
+                                <button type="submit" class="btn btn-update">Update</button>
+                            </form>
+                        </div>
+
+                        <div class="cart-total" data-label="Total">
+                            <span class="d-md-none">Total: </span>MK {{ item.total_price|mwk }}
+                        </div>
+
+                        <div class="cart-remove">
+                            <form method="post" action="{% url 'store:cart_remove' item.product.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="remove-btn" aria-label="Remove {{ item.product.name }}"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="cart-actions reveal">
+                    <a class="btn btn-outline-forest" href="{% url 'store:shop' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Continue Shopping</a>
+                    <a class="cart-help-link" href="{{ business_whatsapp_url }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Need help with your order?</a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <aside class="summary-card reveal">
+                    <h2>Order Summary</h2>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong>MK {{ cart.get_subtotal|mwk }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery</span>
+                        <a class="summary-note" href="{% url 'store:delivery_info' %}">Choose your area at checkout</a>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row summary-total">
+                        <span>Items subtotal</span>
+                        <strong>MK {{ cart.get_subtotal|mwk }}</strong>
+                    </div>
+                    <p class="field-hint">Delivery charges are set by our team and added at checkout.</p>
+                    <a class="btn btn-honey btn-lg w-100" href="{% url 'store:checkout' %}">
+                        Proceed to Checkout <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <div class="summary-trust">
+                        <span><i class="fa-solid fa-lock" aria-hidden="true"></i> Secure checkout</span>
+                        <span><i class="fa-solid fa-phone" aria-hidden="true"></i> We call to confirm</span>
+                    </div>
+                    <div class="summary-payment">
+                        <p>Payment options</p>
+                        <div class="payment-badges">
+                            <span>Cash on delivery</span>
+                            <span>Airtel Money</span>
+                            <span>TNM Mpamba</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state empty-cart reveal">
+            <div class="empty-icon"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i></div>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you have not added any honey or supplies yet. Explore our shop and find something you love.</p>
+            <a class="btn btn-honey btn-lg" href="{% url 'store:shop' %}">Start Shopping <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

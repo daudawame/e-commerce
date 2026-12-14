@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /account/
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /order/
+Disallow: /track-order/
+Disallow: /wishlist/
+Disallow: /compare/
+Disallow: /newsletter/subscribe/
+Disallow: /notifications/
+Disallow: /videos/search/
+Disallow: /learning/articles/search/
+
+Sitemap: {{ sitemap_url }}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ update.title }} | Malandula Enterprise{% endblock %}
+{% block meta_description %}{{ update.summary|default:update.body|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ update.title }}{% endblock %}
+{% block og_description %}{{ update.summary|default:update.body|truncatechars:155 }}{% endblock %}
+
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <h1>{{ update.title }}</h1>
+        <p>Published {{ update.published_at|date:"j F Y" }}</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container">
+        <article class="info-card reveal">
+            <div class="product-description">{{ update.body|linebreaks }}</div>
+            <div class="quick-actions mt-4">
+                <a class="btn btn-outline-forest btn-touch" href="{% url 'store:updates' %}">All updates</a>
+                <a class="btn btn-forest btn-touch" href="{% url 'store:shop' %}">Shop Now</a>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

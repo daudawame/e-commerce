@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if active_category %}{{ active_category.name }} | Shop | Malandula Enterprise{% elif query %}Search results for “{{ query }}” | Malandula Enterprise{% else %}Shop Honey & Beekeeping Supplies | Malandula Enterprise{% endif %}{% endblock %}
+{% block meta_description %}{% if active_category %}{{ active_category.description|default:"Browse beekeeping supplies in this category from Malandula Enterprise, Dwangwa, Malawi." }}{% else %}Browse natural honey, honeycomb, beehives, protective suits, smokers, extractors and beeswax products from Malandula Enterprise, Dwangwa, Malawi.{% endif %}{% endblock %}
+{% block canonical_url %}{{ canonical_url }}{% endblock %}
+{% block og_title %}{% if active_category %}{{ active_category.name }} | Malandula Shop{% else %}Shop Honey & Beekeeping Supplies | Malandula Enterprise{% endif %}{% endblock %}
+{% block og_description %}{{ block.super }}{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/shop.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">Shop</span>
+        </nav>
+        <h1>Our Shop</h1>
+        <p>Natural honey and dependable beekeeping supplies, delivered from Dwangwa.</p>
+    </div>
+</section>
+
+<section class="section shop-section">
+    <div class="container">
+        <div class="shop-toolbar reveal">
+            <form class="shop-search" method="get" action="{% url 'store:shop' %}" role="search">
+                {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+                {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" name="q" value="{{ query }}" placeholder="Search honey, hives, equipment..." aria-label="Search products">
+                <button type="submit" class="btn btn-forest">Search</button>
+            </form>
+
+            <form class="shop-sort" method="get" action="{% url 'store:shop' %}">
+                {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+                <label for="sortSelect">Sort by</label>
+                <select id="sortSelect" name="sort" class="form-select auto-submit">
+                    <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="category-pills reveal" role="group" aria-label="Filter by category">
+            <a class="category-pill {% if not active_category %}active{% endif %}" href="{% url 'store:shop' %}{% if query %}?q={{ query|urlencode }}{% endif %}" {% if not active_category %}aria-current="true"{% endif %}>
+                All Products
+            </a>
+            {% for category in categories %}
+            <a class="category-pill {% if active_category.id == category.id %}active{% endif %}" href="{% url 'store:shop' %}?category={{ category.slug }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" {% if active_category.id == category.id %}aria-current="true"{% endif %}>
+                <i class="{{ category.icon }}" aria-hidden="true"></i> {{ category.name }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="shop-results-head reveal">
+            <p>
+                {% if query %}
+                    {{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }} for <strong>“{{ query }}”</strong>
+                {% else %}
+                    Showing <strong>{{ page_obj.paginator.count }}</strong> product{{ page_obj.paginator.count|pluralize }}
+                {% endif %}
+                {% if active_category %}<span class="results-filter">in {{ active_category.name }}</span>{% endif %}
+            </p>
+            {% if query or active_category %}
+            <a class="clear-filters" href="{% url 'store:shop' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Clear filters</a>
+            {% endif %}
+        </div>
+
+        <div class="row g-3 g-md-4">
+            {% for product in products %}
+            <div class="col-6 col-md-4 col-xl-3 reveal">
+                {% include 'store/includes/product_card.html' with product=product %}
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
+                    <h2>No products found</h2>
+                    <p>We could not find anything matching your search. Try a different word or browse all products.</p>
+                    <a class="btn btn-forest" href="{% url 'store:shop' %}">Browse All Products</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination-wrap reveal" aria-label="Product pages">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous page">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    </a>
+                </li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ num }}">{{ num }}</a>
+                </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Next page">
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+
+<section class="shop-help">
+    <div class="container">
+        <div class="shop-help-inner reveal">
+            <div class="shop-help-icon"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></div>
+            <div>
+                <h2>Not sure which product is right for you?</h2>
+                <p>Send us a message and we will help you choose the best honey or equipment for your needs.</p>
+            </div>
+            <a class="btn btn-honey" href="https://wa.me/265999324743" target="_blank" rel="noopener">Chat on WhatsApp <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+    </div>
+</section>
+{% endblock %}

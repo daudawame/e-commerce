@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking {{ booking.reference }} | Malandula Learning Centre{% endblock %}
+{% block meta_description %}Your Malandula Enterprise training booking details and status.{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include 'learning/includes/centre_nav.html' %}
+
+<section class="section learning-article-section">
+    <div class="container">
+        <nav class="learning-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'learning:home' %}">Learning Centre</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'learning:booking_status' %}">My Bookings</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ booking.reference }}</span>
+        </nav>
+
+        <div class="learning-confirmation-hero reveal">
+            <span class="learning-confirmation-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+            <div>
+                <p class="section-eyebrow"><span></span> Booking saved</p>
+                <h1>Thank you for booking</h1>
+                <p>Keep this reference safe. Use it with the phone number you booked with to check your booking at any time.</p>
+            </div>
+            <div class="learning-reference-box">
+                <span>Booking reference</span>
+                <strong>{{ booking.reference }}</strong>
+            </div>
+        </div>
+
+        <div class="row g-4 g-lg-5 mt-4">
+            <div class="col-lg-7">
+                <div class="learning-booking-panel reveal">
+                    <div class="learning-booking-panel-head">
+                        <h2>Your training details</h2>
+                        <span class="learning-status-badge learning-status-{{ booking.status }}">{{ booking.status_label }}</span>
+                    </div>
+                    <dl class="learning-detail-list">
+                        <div><dt>Programme</dt><dd>{{ booking.programme.name }}</dd></div>
+                        <div><dt>Session</dt><dd>{{ booking.session.title }}</dd></div>
+                        <div><dt>Date</dt><dd>{{ booking.preferred_date|date:"l, d F Y" }}</dd></div>
+                        <div><dt>Time</dt><dd>{% if booking.preferred_time %}{{ booking.preferred_time|time:"g:i A" }} – {{ booking.session.end_time|time:"g:i A" }}{% else %}{{ booking.session.start_time|time:"g:i A" }} – {{ booking.session.end_time|time:"g:i A" }}{% endif %}</dd></div>
+                        <div><dt>Training type</dt><dd>{{ booking.get_training_type_display }}</dd></div>
+                        <div><dt>Location</dt><dd>{{ booking.location|default:booking.session.location }}</dd></div>
+                        <div><dt>Participants</dt><dd>{{ booking.participants }}</dd></div>
+                        <div><dt>Booked on</dt><dd>{{ booking.created_at|date:"d M Y, H:i" }}</dd></div>
+                    </dl>
+                    {% if booking.additional_information %}
+                    <div class="learning-booking-note">
+                        <strong>Your note to us</strong>
+                        <p>{{ booking.additional_information|linebreaksbr }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="learning-programme-panel reveal">
+                    <h2>What happens next?</h2>
+                    {% if booking.status == 'pending' %}
+                    <p>Our team will review your booking. Check this page or use the status lookup to see when it is approved.</p>
+                    {% elif booking.status == 'confirmed' %}
+                    <p>Please arrive a few minutes before the start time. Bring your booking reference and any materials listed for your programme.</p>
+                    {% elif booking.status == 'rejected' %}
+                    <p>Unfortunately this booking could not be confirmed. Contact us to discuss another session.</p>
+                    {% elif booking.status == 'cancelled' %}
+                    <p>This booking has been cancelled. Contact us if you would like help arranging another session.</p>
+                    {% else %}
+                    <p>Thank you for training with Malandula Enterprise.</p>
+                    {% endif %}
+                    {% if settings.contact_note %}<p>{{ settings.contact_note|linebreaksbr }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <aside class="learning-side-card reveal">
+                    <span class="learning-card-category"><i class="fa-regular fa-bell" aria-hidden="true"></i> Notices</span>
+                    <h2>Booking updates</h2>
+                    {% with notices=booking.lookup_notifications %}
+                        {% if notices %}
+                        <div class="learning-notice-list">
+                            {% for notice in notices %}
+                            <article class="learning-notice-item">
+                                <h3>{{ notice.title }}</h3>
+                                <p>{{ notice.message|linebreaksbr }}</p>
+                                <small><i class="fa-solid fa-shield-heart" aria-hidden="true"></i> {{ notice.delivery_note }} · {{ notice.created_at|date:"d M Y, H:i" }}</small>
+                            </article>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p>Your booking details are saved on this website. Updates will appear here as they are made.</p>
+                        {% endif %}
+                    {% endwith %}
+                    <a class="learning-side-link" href="{% url 'learning:booking_status' %}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Check another booking</a>
+                    <a class="learning-side-link" href="{% url 'learning:programmes' %}"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> Browse more programmes</a>
+                    <a class="learning-side-link" href="{% url 'store:contact' %}"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact Malandula</a>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

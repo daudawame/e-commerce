@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Watch &amp; Learn | Malandula Enterprise Videos{% endblock %}
+{% block meta_description %}Watch educational and promotional videos about beekeeping, honey production and sustainable agriculture from Malandula Enterprise in Malawi.{% endblock %}
+{% block og_title %}Watch &amp; Learn with Malandula{% endblock %}
+{% block og_description %}Explore beekeeping, honey production and sustainable agriculture videos from Malandula Enterprise.{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/videos.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Videos hero -->
+<section class="video-hero">
+    <div class="video-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-8">
+                <p class="section-eyebrow light reveal"><span></span> Watch &amp; Learn</p>
+                <h1 class="video-hero-title reveal">Learn with <span>Malandula</span></h1>
+                <p class="video-hero-lead reveal">Discover the world of beekeeping, honey production and sustainable agriculture.</p>
+                <div class="video-hero-actions reveal">
+                    <a class="btn btn-honey btn-lg" href="#all-videos"><i class="fa-solid fa-play" aria-hidden="true"></i> Browse Videos</a>
+                    <a class="btn btn-outline-light btn-lg" href="{% url 'videos:categories' %}">View Categories</a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block">
+                <div class="video-hero-stat reveal">
+                    <i class="fa-solid fa-circle-play" aria-hidden="true"></i>
+                    <strong>{{ total_videos }}</strong>
+                    <span>video{{ total_videos|pluralize }} to explore</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured videos -->
+{% if featured_videos %}
+<section class="section video-featured-section">
+    <div class="container">
+        <div class="section-head reveal">
+            <p class="section-eyebrow"><span></span> Featured</p>
+            <h2>Start with these <em>videos</em></h2>
+            <p>Hand-picked guides from the Malandula apiary.</p>
+        </div>
+        <div class="row g-4">
+            {% for video in featured_videos %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'videos/includes/video_card.html' with video=video %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- All videos with search and filters -->
+<section class="section video-library-section" id="all-videos">
+    <div class="container">
+        <div class="video-library-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Video library</p>
+                <h2>Find a video to <em>watch</em></h2>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'videos:categories' %}">All Categories <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        <form class="video-filters reveal" method="get" action="{% url 'videos:home' %}" role="search">
+            <div class="video-search-box">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <label class="visually-hidden" for="video-search">Search videos</label>
+                <input id="video-search" type="search" name="q" value="{{ query }}" placeholder="Search videos, topics or categories..." autocomplete="off">
+                <button type="submit" class="btn btn-forest">Search</button>
+            </div>
+            <div class="video-sort-box">
+                <label class="visually-hidden" for="video-sort">Sort videos</label>
+                <select id="video-sort" class="auto-submit" name="sort">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+                    <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured first</option>
+                    <option value="title" {% if sort == 'title' %}selected{% endif %}>Title A–Z</option>
+                </select>
+            </div>
+        </form>
+
+        <div class="video-category-chips reveal">
+            <a class="video-chip {% if not active_category %}active{% endif %}" href="{% url 'videos:home' %}">All videos</a>
+            {% for category in categories %}
+            <a class="video-chip" href="{{ category.get_absolute_url }}">{{ category.name }} <span>{{ category.video_count }}</span></a>
+            {% endfor %}
+        </div>
+
+        <div class="video-results-count reveal">
+            <p>{% if query %}Results for <strong>“{{ query }}”</strong>{% else %}Showing {{ videos|length }} of {{ total_videos }} videos{% endif %}</p>
+            {% if query or sort != 'newest' %}<a href="{% url 'videos:home' %}">Clear filters</a>{% endif %}
+        </div>
+
+        {% include 'videos/includes/video_list.html' %}
+    </div>
+</section>
+{% endblock %}

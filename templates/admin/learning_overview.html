@@ -1,0 +1,117 @@
+{% extends "admin/dashboard_base.html" %}
+{% load store_extras %}
+
+{% block bodyclass %}page-learning-overview{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Learning management · live data</span>
+            <h1>Learning overview</h1>
+            <p>Materials, tutorials, videos, programmes, schedules and bookings in one place.</p>
+        </div>
+        <div class="dash-page-head-actions">
+            <a class="dash-btn dash-btn-ghost" href="{{ links.learning_materials_add }}"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> Add material</a>
+            <a class="dash-btn dash-btn-primary" href="{{ links.sessions }}"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> Schedule session</a>
+        </div>
+    </header>
+
+    <section class="dash-learning-stats" aria-label="Learning statistics">
+        {% include "admin/includes/stat_card.html" with tone='purple' label='Learning materials' value=learning_stats.materials icon='fa-book-open' note='PDFs, notes, guides and articles' href=links.learning_materials %}
+        {% include "admin/includes/stat_card.html" with tone='blue' label='Tutorials' value=learning_stats.tutorials icon='fa-list-check' note='Step-by-step guides' href=links.tutorials %}
+        {% include "admin/includes/stat_card.html" with tone='orange' label='Training programmes' value=learning_stats.programmes icon='fa-diagram-project' note='Published and draft courses' href=links.programmes %}
+        {% include "admin/includes/stat_card.html" with tone='grey' label='Upcoming sessions' value=learning_stats.upcoming_sessions icon='fa-calendar-days' note='Open for booking' href=links.sessions %}
+        {% include "admin/includes/stat_card.html" with tone='purple' label='Total bookings' value=learning_stats.total_bookings icon='fa-ticket' note='All time' href=links.bookings %}
+        {% include "admin/includes/stat_card.html" with tone='orange' label='Pending bookings' value=learning_stats.pending_bookings icon='fa-hourglass-half' note='Awaiting approval' href=links.bookings %}
+        {% include "admin/includes/stat_card.html" with tone='blue' label='Confirmed participants' value=learning_stats.confirmed_participants icon='fa-users' note='Confirmed and attended' href=links.learning_reports %}
+        {% include "admin/includes/stat_card.html" with tone='grey' label='Completed sessions' value=learning_stats.completed_sessions icon='fa-circle-check' note='Marked complete by staff' href=links.sessions %}
+    </section>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div>
+                    <h2>Upcoming training sessions</h2>
+                    <p>Seats and status calculated from live bookings</p>
+                </div>
+                <a class="dash-link" href="{{ links.sessions }}">Manage sessions <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </header>
+            {% if upcoming_learning_sessions %}
+            <div class="dash-table-wrap">
+                <table class="dash-table">
+                    <thead><tr><th>Session</th><th>Programme</th><th>Date</th><th>Seats</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for session in upcoming_learning_sessions %}
+                        <tr>
+                            <td><strong>{{ session.title }}</strong><br><small>{{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }} · {{ session.location }}</small></td>
+                            <td>{{ session.programme.name }}</td>
+                            <td>{{ session.date|date:"d M Y" }}</td>
+                            <td>{{ session.available_seats }} / {{ session.max_participants }}</td>
+                            <td><span class="dash-status-pill is-{{ session.status }}">{{ session.get_status_display }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}<p class="dash-empty">No upcoming sessions. Create one to open bookings.</p>{% endif %}
+        </article>
+
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div>
+                    <h2>Recent bookings</h2>
+                    <p>Latest requests from the website</p>
+                </div>
+                <a class="dash-link" href="{{ links.bookings }}">All bookings <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </header>
+            {% if recent_bookings %}
+            <ul class="dash-list-compact">
+                {% for booking in recent_bookings %}
+                <li>
+                    <span><strong>{{ booking.full_name }}</strong><br><small>{{ booking.reference }} · {{ booking.session.programme.name }} · {{ booking.created|date:"d M H:i" }}</small></span>
+                    <span class="dash-status-pill is-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="dash-empty">No bookings yet. Share the booking page with your customers.</p>{% endif %}
+        </article>
+    </section>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div><h2>Training programmes</h2><p>Publishing and availability at a glance</p></div>
+                <a class="dash-link" href="{{ links.programmes }}">Manage all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </header>
+            {% if learning_programmes %}
+            <ul class="dash-list-compact">
+                {% for programme in learning_programmes %}
+                <li>
+                    <span><strong>{{ programme.name }}</strong><br><small>{{ programme.get_training_type_display }} · {{ programme.duration }}</small></span>
+                    <span>{% if programme.is_published and programme.is_available %}Live{% else %}Hidden{% endif %}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="dash-empty">No training programmes yet.</p>{% endif %}
+        </article>
+
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div><h2>Quick actions</h2><p>Manage every part of the learning centre</p></div>
+            </header>
+            <div class="dash-page-head-actions">
+                <a class="dash-btn dash-btn-ghost" href="{{ links.learning_materials }}">Learning materials</a>
+                <a class="dash-btn dash-btn-ghost" href="{{ links.tutorials }}">Tutorials</a>
+                <a class="dash-btn dash-btn-ghost" href="{{ links.video_tutorials }}">Video tutorials</a>
+                <a class="dash-btn dash-btn-ghost" href="{{ links.programmes }}">Programmes</a>
+                <a class="dash-btn dash-btn-ghost" href="{{ links.bookings }}">Booking management</a>
+                <a class="dash-btn dash-btn-ghost" href="{{ links.learning_reports }}">Learning reports</a>
+                <a class="dash-btn dash-btn-ghost" href="{{ links.learning_settings }}">Booking settings</a>
+                <a class="dash-btn dash-btn-ghost" href="{{ links.learning_notifications }}">Notifications</a>
+            </div>
+            <p class="dash-empty">{% if learning_stats.approval_required %}New bookings require staff approval before they are confirmed.{% else %}New bookings are automatically confirmed.{% endif %}</p>
+        </article>
+    </section>
+</div>
+{% endblock %}

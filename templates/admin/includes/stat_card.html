@@ -1,0 +1,11 @@
+{% load store_extras %}
+<article class="dash-stat dash-stat-{{ tone }}">
+    <div class="dash-stat-top">
+        <span class="dash-stat-icon"><i class="fa-solid {{ icon }}" aria-hidden="true"></i></span>
+        {% if badge %}<span class="dash-stat-badge">{{ badge }}</span>{% endif %}
+    </div>
+    <span class="dash-stat-label">{{ label }}</span>
+    <strong class="dash-stat-value">{% if currency %}MK {{ value|mwk }}{% else %}{{ value }}{% endif %}</strong>
+    <span class="dash-stat-note">{{ note }}</span>
+    {% if href %}<a class="dash-stat-link" href="{{ href }}">Open <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+</article>

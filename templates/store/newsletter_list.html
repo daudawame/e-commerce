@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Business Updates | Malandula Enterprise{% endblock %}
+{% block meta_description %}News and announcements prepared by Malandula Enterprise.{% endblock %}
+{% block og_title %}Business Updates | Malandula Enterprise{% endblock %}
+
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative"><h1>Business updates</h1><p>Announcements and product news prepared by our team.</p></div>
+</section>
+<section class="section">
+    <div class="container">
+        {% for update in page_obj %}
+        <article class="info-card reveal">
+            <p class="section-eyebrow"><span></span> {{ update.published_at|date:"j F Y" }}</p>
+            <h2><a href="{{ update.get_absolute_url }}">{{ update.title }}</a></h2>
+            <p>{{ update.summary|default:update.body|truncatechars:220 }}</p>
+            <a class="btn btn-outline-forest btn-touch" href="{{ update.get_absolute_url }}">Read update</a>
+        </article>
+        {% empty %}
+        <div class="info-card"><p class="mb-0">No updates have been published yet.</p></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

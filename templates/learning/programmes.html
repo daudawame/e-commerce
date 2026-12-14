@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Training Programmes | Malandula Learning Centre{% endblock %}
+{% block meta_description %}Browse practical beekeeping and agriculture training programmes offered by Malandula Enterprise in Malawi.{% endblock %}
+{% block og_title %}Training Programmes | Malandula Learning Centre{% endblock %}
+{% block og_description %}Practical beekeeping and agriculture training programmes from Malandula Enterprise.{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="learning-hero learning-hero-compact">
+    <div class="learning-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-9">
+                <p class="section-eyebrow light reveal"><span></span> Learn by doing</p>
+                <h1 class="learning-hero-title reveal">Training <span>programmes</span></h1>
+                <p class="learning-hero-lead reveal">Practical beekeeping and agriculture training prepared and delivered by the Malandula Enterprise team. Choose a programme, then reserve one of its scheduled sessions.</p>
+                <div class="learning-hero-actions reveal">
+                    <a class="btn btn-honey" href="{% url 'learning:book' %}"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Book a Session</a>
+                    <a class="btn btn-outline-light" href="{% url 'learning:booking_status' %}">Check My Booking</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'learning/includes/centre_nav.html' %}
+
+<section class="learning-section">
+    <div class="container">
+        <form class="learning-filters" method="get" role="search" aria-label="Search training programmes">
+            <div class="learning-search-box">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" name="q" value="{{ query }}" placeholder="Search programmes or topics" aria-label="Search programmes">
+            </div>
+            <button class="btn btn-forest" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+            {% if query %}<a class="btn btn-outline-forest" href="{% url 'learning:programmes' %}">Clear</a>{% endif %}
+        </form>
+
+        <div class="learning-results-count">
+            <p><strong>{{ page_obj.paginator.count }}</strong> programme{{ page_obj.paginator.count|pluralize }} available{% if query %} for “{{ query }}”{% endif %}</p>
+            <a href="{% url 'learning:sessions' %}">See open session dates <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        {% if programmes %}
+        <div class="row g-4">
+            {% for programme in programmes %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'learning/includes/programme_card.html' with programme=programme %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="learning-empty reveal">
+            <span class="learning-empty-icon"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></span>
+            <h3>No programmes found</h3>
+            <p>Try another search term, or contact us to ask about upcoming training.</p>
+            <a class="btn btn-forest" href="{% url 'store:contact' %}">Ask About Training</a>
+        </div>
+        {% endif %}
+
+        {% if page_obj.has_other_pages %}
+        <nav class="learning-pagination mt-4" aria-label="Programme pages">
+            <ul class="pagination justify-content-center flex-wrap">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                {% for number in page_obj.paginator.page_range %}
+                <li class="page-item {% if number == page_obj.number %}active{% endif %}"><a class="page-link" href="?q={{ query|urlencode }}&amp;page={{ number }}">{{ number }}</a></li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+
+<section class="cta-section cta-section-sm">
+    <div class="cta-overlay" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="cta-content reveal">
+            <p class="section-eyebrow light"><span></span> Group training</p>
+            <h2>Need training for <em>your group?</em></h2>
+            <p>We can arrange beekeeping and agriculture training for clubs, schools and farmer groups. Contact our team to discuss your needs.</p>
+            <div class="cta-actions">
+                <a class="btn btn-honey btn-lg" href="{% url 'store:contact' %}">Contact Us <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="btn btn-outline-light btn-lg" href="{% url 'learning:faq' %}">Read FAQs</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

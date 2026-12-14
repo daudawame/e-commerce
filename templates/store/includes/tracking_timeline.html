@@ -1,0 +1,27 @@
+{% load store_extras %}
+{% if order.status == 'cancelled' %}
+<div class="form-card">
+    <p class="mb-0"><span class="status-pill status-danger">Cancelled</span> This order is no longer being processed. Contact us if you need help.</p>
+</div>
+{% else %}
+<ol class="tracking-timeline">
+    {% for step in order.tracking_steps %}
+    <li class="tracking-step {% if step.complete %}is-complete{% endif %} {% if step.current %}is-current{% endif %}">
+        <span class="tracking-marker" aria-hidden="true">
+            {% if step.complete %}<i class="fa-solid fa-check"></i>{% else %}<i class="fa-regular fa-circle"></i>{% endif %}
+        </span>
+        <div class="tracking-content">
+            <strong>{{ step.label }}</strong>
+            {% if step.current %}<small>Current stage</small>{% elif step.complete %}<small>Completed</small>{% else %}<small>Pending</small>{% endif %}
+        </div>
+    </li>
+    {% endfor %}
+</ol>
+{% endif %}
+
+{% if order.estimated_delivery %}
+<div class="fee-preview" aria-live="polite">
+    <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+    Estimated delivery: <strong>{{ order.estimated_delivery|date:"D j M, H:i" }}</strong>
+</div>
+{% endif %}

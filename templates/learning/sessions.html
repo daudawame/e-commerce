@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Training Sessions | Malandula Learning Centre{% endblock %}
+{% block meta_description %}See open beekeeping and agriculture training session dates and reserve your place with Malandula Enterprise.{% endblock %}
+{% block og_title %}Training Sessions | Malandula Learning Centre{% endblock %}
+{% block og_description %}Open training session dates from Malandula Enterprise.{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="learning-hero learning-hero-compact">
+    <div class="learning-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-9">
+                <p class="section-eyebrow light reveal"><span></span> Reserve your place</p>
+                <h1 class="learning-hero-title reveal">Upcoming <span>sessions</span></h1>
+                <p class="learning-hero-lead reveal">These are the training dates currently open for booking. Select a session to see its full details and reserve places for your group.</p>
+                <div class="learning-hero-actions reveal">
+                    <a class="btn btn-honey" href="{% url 'learning:book' %}"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Book a Session</a>
+                    <a class="btn btn-outline-light" href="{% url 'learning:programmes' %}">Browse Programmes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'learning/includes/centre_nav.html' %}
+
+<section class="learning-section">
+    <div class="container">
+        <div class="learning-filter-label">Filter by programme</div>
+        <div class="learning-chips">
+            <a class="learning-chip {% if not active_programme %}active{% endif %}" href="{% url 'learning:sessions' %}">All Sessions</a>
+            {% for programme in programmes %}
+            <a class="learning-chip {% if active_programme.pk == programme.pk %}active{% endif %}" href="{% url 'learning:sessions' %}?programme={{ programme.slug }}">{{ programme.name }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="learning-results-count">
+            <p><strong>{{ sessions|length }}</strong> open session{{ sessions|length|pluralize }}{% if active_programme %} for {{ active_programme.name }}{% endif %}</p>
+            <a href="{% url 'learning:booking_status' %}">Already booked? Check your booking <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        {% if sessions %}
+        <div class="learning-session-list">
+            {% for session in sessions %}
+            {% include 'learning/includes/session_card.html' with session=session %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="learning-empty reveal">
+            <span class="learning-empty-icon"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i></span>
+            <h3>No open sessions right now</h3>
+            <p>New dates are added regularly. Contact us if you would like to arrange a group session.</p>
+            <a class="btn btn-forest" href="{% url 'store:contact' %}">Request a Session</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

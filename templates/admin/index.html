@@ -1,0 +1,17 @@
+{% extends "admin/dashboard_base.html" %}
+{% load i18n store_extras %}
+
+{% block bodyclass %}page-dashboard{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    {% admin_dashboard %}
+
+    <details class="dash-tools">
+        <summary><i class="fa-solid fa-grip" aria-hidden="true"></i> {% translate 'Manage everything' %}</summary>
+        <div class="dash-tools-body">
+            {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+        </div>
+    </details>
+</div>
+{% endblock %}

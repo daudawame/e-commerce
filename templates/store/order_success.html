@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Order Confirmed | Malandula Enterprise{% endblock %}
+{% block meta_description %}Your Malandula Enterprise order has been received. Keep your order reference for confirmation.{% endblock %}
+{% block og_title %}Order Confirmed | Malandula Enterprise{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="section success-section">
+    <div class="container">
+        <div class="success-card reveal">
+            <div class="success-icon" aria-hidden="true">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <p class="section-eyebrow center"><span></span> Order received <span></span></p>
+            <h1>Thank you, {{ order.full_name }}!</h1>
+            <p class="success-lead">
+                Your order has been received. We will call you on <strong>{{ order.phone }}</strong>
+                to confirm the details, payment and delivery.
+            </p>
+
+            <div class="success-reference">
+                <span>Order reference</span>
+                <strong>{{ order.reference }}</strong>
+            </div>
+
+            <div class="success-details">
+                <div class="success-detail">
+                    <span>Payment method</span>
+                    <strong>{{ order.get_payment_method_display }}</strong>
+                </div>
+                <div class="success-detail">
+                    <span>Delivery area</span>
+                    <strong>{{ order.delivery_area.name|default:order.location }}</strong>
+                </div>
+                <div class="success-detail">
+                    <span>Delivery charge</span>
+                    <strong>MK {{ order.delivery_fee|mwk }}</strong>
+                </div>
+                <div class="success-detail">
+                    <span>Order status</span>
+                    <strong><span class="status-pill">{{ order.get_status_display }}</span></strong>
+                </div>
+                <div class="success-detail">
+                    <span>Order date</span>
+                    <strong>{{ order.created_at|date:"j F Y, H:i" }}</strong>
+                </div>
+            </div>
+
+            <div class="success-items">
+                <h2>Order summary</h2>
+                {% for item in order.items.all %}
+                <div class="success-item">
+                    <span>{{ item.quantity }} × {{ item.product_name }}</span>
+                    <strong>MK {{ item.line_total|mwk }}</strong>
+                </div>
+                {% endfor %}
+                <div class="summary-divider"></div>
+                <div class="success-item"><span>Subtotal</span><strong>MK {{ order.subtotal|mwk }}</strong></div>
+                <div class="success-item"><span>Delivery</span><strong>MK {{ order.delivery_fee|mwk }}</strong></div>
+                <div class="success-item success-total">
+                    <span>Total</span>
+                    <strong>MK {{ order.total|mwk }}</strong>
+                </div>
+            </div>
+
+            {% if order.delivery_area and order.delivery_area.instructions %}
+            <div class="fee-preview mt-3"><i class="fa-solid fa-truck" aria-hidden="true"></i> {{ order.delivery_area.instructions }}</div>
+            {% endif %}
+
+            <div class="success-actions">
+                <a class="btn btn-forest" href="{% url 'store:shop' %}"><i class="fa-solid fa-basket-shopping" aria-hidden="true"></i> Continue Shopping</a>
+                <a class="btn btn-outline-forest" href="{% url 'store:track_order' %}"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> Track this order</a>
+                <a class="btn btn-outline-forest" href="{{ business_whatsapp_url }}?text=Hello%2C%20I%20just%20placed%20order%20{{ order.reference }}" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Message Us</a>
+            </div>
+
+            <p class="success-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Keep your order reference handy when you contact us.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

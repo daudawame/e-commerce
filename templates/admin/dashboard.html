@@ -1,0 +1,295 @@
+{% load store_extras %}
+<div class="dash">
+    <section class="dash-hero">
+        <div>
+            <span class="dash-kicker">Malandula Enterprise · Control centre</span>
+            <h1>Welcome back, {% firstof user.first_name user.username %}.</h1>
+            <p>Here is what is happening across your honey business today.</p>
+            <span class="dash-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ today|date:"l, j F Y" }}</span>
+        </div>
+        <div class="dash-hero-actions">
+            <a class="dash-btn dash-btn-ghost" href="{{ links.shop }}"><i class="fa-solid fa-store" aria-hidden="true"></i> View shop</a>
+            <a class="dash-btn dash-btn-ghost" href="{{ links.add_video }}"><i class="fa-solid fa-video" aria-hidden="true"></i> Add video</a>
+            <a class="dash-btn dash-btn-primary" href="{{ links.add_product }}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add product</a>
+        </div>
+    </section>
+
+    <section class="dash-stats" aria-label="Key figures">
+        {% include "admin/includes/stat_card.html" with tone='purple' label='Total sales' value=revenue currency=True icon='fa-coins' note='Revenue from recognised orders' href=links.sales %}
+        {% include "admin/includes/stat_card.html" with tone='blue' label='Orders today' value=orders_today icon='fa-cart-shopping' note='Orders received today' href=links.orders %}
+        {% include "admin/includes/stat_card.html" with tone='orange' label='Low stock items' value=low_stock_count icon='fa-triangle-exclamation' note='5 items or fewer left' href=links.inventory %}
+        {% include "admin/includes/stat_card.html" with tone='grey' label='Total customers' value=total_customers icon='fa-users' note='Distinct customer records' href=links.customers %}
+    </section>
+
+    <section class="dash-stats" aria-label="Content and video figures">
+        {% include "admin/includes/stat_card.html" with tone='blue' label='Published videos' value=published_videos icon='fa-circle-play' note='Visible on the website video gallery' href=links.videos %}
+        {% include "admin/includes/stat_card.html" with tone='purple' label='Total videos' value=total_videos icon='fa-video' note='Published and draft videos' href=links.videos %}
+        {% include "admin/includes/stat_card.html" with tone='orange' label='Gallery photos' value=content_counts.gallery icon='fa-images' note='Published gallery images' href=links.gallery %}
+        {% include "admin/includes/stat_card.html" with tone='grey' label='Pending orders' value=pending_orders icon='fa-clock' note='Orders awaiting confirmation' href=links.orders %}
+    </section>
+
+    <section class="dash-learning-stats" aria-label="Learning centre key figures">
+        {% include "admin/includes/stat_card.html" with tone='purple' label='Learning materials' value=learning_stats.materials icon='fa-book-open' note='Published and draft resources' href=links.learning_materials %}
+        {% include "admin/includes/stat_card.html" with tone='blue' label='Tutorials' value=learning_stats.tutorials icon='fa-list-check' note='Step-by-step guides' href=links.tutorials %}
+        {% include "admin/includes/stat_card.html" with tone='orange' label='Upcoming sessions' value=learning_stats.upcoming_sessions icon='fa-calendar-days' note='Open for booking' href=links.sessions %}
+        {% include "admin/includes/stat_card.html" with tone='grey' label='Pending bookings' value=learning_stats.pending_bookings icon='fa-ticket' note='Awaiting staff review' href=links.bookings %}
+    </section>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel dash-sales-panel">
+            <header class="dash-panel-head">
+                <div>
+                    <h2>Sales overview</h2>
+                    <p>Sales this week · revenue from recognised orders</p>
+                </div>
+                <label class="dash-select">
+                    <span class="visually-hidden">Sales period</span>
+                    <select id="salesRange" aria-label="Sales period">
+                        <option value="today">Today</option>
+                        <option value="week" selected>Last 7 days</option>
+                        <option value="month">Last 30 days</option>
+                        <option value="year">Last 12 months</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </label>
+            </header>
+
+            <div class="dash-chart-summary">
+                <div><span>Today</span><strong data-sales-total="today">MK {{ chart_data.totals.today|mwk }}</strong></div>
+                <div><span>7 days</span><strong data-sales-total="week">MK {{ chart_data.totals.week|mwk }}</strong></div>
+                <div><span>30 days</span><strong data-sales-total="month">MK {{ chart_data.totals.month|mwk }}</strong></div>
+                <div><span>12 months</span><strong data-sales-total="year">MK {{ chart_data.totals.year|mwk }}</strong></div>
+            </div>
+
+            <div class="dash-chart-box">
+                <canvas id="salesChart" aria-label="Revenue chart" role="img"></canvas>
+                <p class="dash-chart-fallback">Chart unavailable offline. Figures are shown above.</p>
+            </div>
+
+            <div class="dash-mini-trend" aria-label="Seven day trend">
+                {% for day in sales %}
+                <div class="dash-bar-col" title="{{ day.label }} · {{ day.count }} order(s) · MK {{ day.total|mwk }}">
+                    <div class="dash-bar-track"><div class="dash-bar" style="height: {{ day.percent }}%"></div></div>
+                    <span>{{ day.label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </article>
+
+        <aside class="dash-panel dash-inventory-panel">
+            <header class="dash-panel-head">
+                <div>
+                    <h2>Inventory status</h2>
+                    <p>Stock health across active products</p>
+                </div>
+                <span class="dash-panel-icon"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span>
+            </header>
+
+            <div class="dash-inventory-list">
+                <div class="dash-inventory-item">
+                    <div><span class="dash-status-dot dash-dot-good"></span><span>In stock</span></div>
+                    <strong>{{ in_stock }}</strong>
+                    <div class="dash-meter"><span class="dash-meter-good" style="width: {% widthratio in_stock total_products 100 %}%"></span></div>
+                </div>
+                <div class="dash-inventory-item">
+                    <div><span class="dash-status-dot dash-dot-warn"></span><span>Low stock</span></div>
+                    <strong>{{ low_stock }}</strong>
+                    <div class="dash-meter"><span class="dash-meter-warn" style="width: {% widthratio low_stock total_products 100 %}%"></span></div>
+                </div>
+                <div class="dash-inventory-item">
+                    <div><span class="dash-status-dot dash-dot-bad"></span><span>Out of stock</span></div>
+                    <strong>{{ out_of_stock }}</strong>
+                    <div class="dash-meter"><span class="dash-meter-bad" style="width: {% widthratio out_of_stock total_products 100 %}%"></span></div>
+                </div>
+            </div>
+
+            <a class="dash-btn dash-btn-primary dash-btn-block" href="{{ links.inventory }}">
+                <i class="fa-solid fa-warehouse" aria-hidden="true"></i> Manage inventory
+            </a>
+        </aside>
+    </section>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div>
+                    <h2>Top selling products</h2>
+                    <p>Ranked by units sold from order records</p>
+                </div>
+                <a class="dash-link" href="{{ links.products }}">View all products <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </header>
+            {% if top_products %}
+            <div class="dash-table-wrap">
+                <table class="dash-table">
+                    <thead><tr><th>Product</th><th>Units sold</th><th>Current stock</th><th>Sales performance</th></tr></thead>
+                    <tbody>
+                        {% for product in top_products %}
+                        <tr>
+                            <td>
+                                <a class="dash-product" href="{{ product.url }}">
+                                    <img src="{{ product.image }}" alt="" loading="lazy">
+                                    <span>{{ product.name }}</span>
+                                </a>
+                            </td>
+                            <td><strong>{{ product.units_sold }}</strong></td>
+                            <td>{{ product.stock }}</td>
+                            <td>
+                                <div class="dash-performance">
+                                    <span>MK {{ product.sales_value|mwk }}</span>
+                                    <div class="dash-meter"><span class="dash-meter-good" style="width: {% widthratio product.units_sold top_products.0.units_sold 100 %}%"></span></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="dash-empty">No sales recorded yet. Products will appear here once orders are placed.</p>
+            {% endif %}
+        </article>
+
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div>
+                    <h2>Recent orders</h2>
+                    <p>Latest checkouts from the shop</p>
+                </div>
+                <a class="dash-link" href="{{ links.orders }}">View all orders <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </header>
+            {% if recent_orders %}
+            <div class="dash-table-wrap">
+                <table class="dash-table">
+                    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td><a href="{{ order.url }}">{{ order.reference }}</a></td>
+                            <td>{{ order.customer }}</td>
+                            <td>{{ order.created|date:"d M, H:i" }}</td>
+                            <td>MK {{ order.total|mwk }}</td>
+                            <td>{% include "admin/includes/status_badge.html" with status_key=order.status_key label=order.status %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="dash-empty">No orders yet. New checkouts will appear here.</p>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel dash-status-panel">
+            <header class="dash-panel-head">
+                <div>
+                    <h2>Order status analytics</h2>
+                    <p>Where orders stand right now</p>
+                </div>
+                <label class="dash-select">
+                    <span class="visually-hidden">Order status period</span>
+                    <select id="statusRange" aria-label="Order status period">
+                        <option value="all" selected>All time</option>
+                        <option value="today">Today</option>
+                        <option value="month">This month</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </label>
+            </header>
+            <div class="dash-status-layout">
+                <div class="dash-chart-box dash-chart-box-doughnut">
+                    <canvas id="statusChart" aria-label="Order status doughnut chart" role="img"></canvas>
+                    <p class="dash-chart-fallback">Chart unavailable offline.</p>
+                </div>
+                <ul class="dash-status-legend">
+                    <li><span class="dash-status-dot dash-dot-pending"></span><span>Pending</span><strong data-status-count="pending">{{ status_all.pending }}</strong></li>
+                    <li><span class="dash-status-dot dash-dot-processing"></span><span>Processing</span><strong data-status-count="processing">{{ status_all.processing }}</strong></li>
+                    <li><span class="dash-status-dot dash-dot-complete"></span><span>Completed</span><strong data-status-count="completed">{{ status_all.completed }}</strong></li>
+                    <li><span class="dash-status-dot dash-dot-cancelled"></span><span>Cancelled</span><strong data-status-count="cancelled">{{ status_all.cancelled }}</strong></li>
+                </ul>
+            </div>
+        </article>
+
+        <article class="dash-panel dash-customer-panel">
+            <header class="dash-panel-head">
+                <div>
+                    <h2>Customer activity</h2>
+                    <p>Real customer records and recent checkouts</p>
+                </div>
+                <a class="dash-link" href="{{ links.customers }}">View customers <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </header>
+            <div class="dash-customer-stats">
+                <div><span>Total customers</span><strong>{{ total_customers }}</strong></div>
+                <div><span>New this month</span><strong>{{ new_customers }}</strong></div>
+                <div><span>Recent orders</span><strong>{{ recent_orders|length }}</strong></div>
+            </div>
+            <ul class="dash-activity-list">
+                {% for order in recent_orders|slice:":4" %}
+                <li>
+                    <span class="dash-activity-icon"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i></span>
+                    <span><strong>{{ order.customer }}</strong><small>{{ order.created|date:"d M, H:i" }} · {{ order.reference }}</small></span>
+                    <b>MK {{ order.total|mwk }}</b>
+                </li>
+                {% empty %}
+                <li class="dash-empty">No customer activity yet.</li>
+                {% endfor %}
+            </ul>
+        </article>
+    </section>
+
+    <section class="dash-panel dash-performance-panel">
+        <header class="dash-panel-head">
+            <div>
+                <h2>Business performance</h2>
+                <p>Live figures from products, orders and order items</p>
+            </div>
+            <a class="dash-link" href="{{ links.reports }}">Full report <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </header>
+        <div class="dash-performance-grid">
+            <div><span>Total products</span><strong>{{ total_products }}</strong></div>
+            <div><span>Total orders</span><strong>{{ total_orders }}</strong></div>
+            <div><span>Monthly revenue</span><strong>MK {{ monthly_revenue|mwk }}</strong></div>
+            <div><span>Best-selling product</span><strong>{% firstof best_seller.name "No sales yet" %}</strong></div>
+            <div><span>Honey products sold</span><strong>{{ honey_units }} units</strong></div>
+        </div>
+    </section>
+
+    <aside class="dash-panel dash-attention">
+        <header class="dash-panel-head">
+            <div>
+                <h2>Needs attention</h2>
+                <p>Quick jumps to open items</p>
+            </div>
+            <a class="dash-link" href="{{ links.messages }}">All messages <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </header>
+        <div class="dash-attention-stats">
+            {% include "admin/includes/stat_card.html" with tone='amber' label='Pending orders' value=pending_orders icon='fa-hourglass-half' note='Awaiting confirmation' href=links.orders %}
+            {% include "admin/includes/stat_card.html" with tone='sky' label='Unread messages' value=unread_messages icon='fa-envelope' note='Customer enquiries' href=links.messages %}
+        </div>
+        <div class="dash-attention-columns">
+            <div>
+                <h3>Low stock</h3>
+                {% if low_stock_items %}
+                <ul class="dash-list">
+                    {% for item in low_stock_items %}
+                    <li><a href="{{ item.url }}">{{ item.name }}</a><span class="dash-stock {% if item.stock == 0 %}dash-stock-out{% endif %}">{{ item.stock }} left{% if item.unit %} · {{ item.unit }}{% endif %}</span></li>
+                    {% endfor %}
+                </ul>
+                {% else %}<p class="dash-empty">Everything is well stocked.</p>{% endif %}
+            </div>
+            <div>
+                <h3>Unread messages</h3>
+                {% if recent_messages %}
+                <ul class="dash-list">
+                    {% for message in recent_messages %}
+                    <li><a href="{{ message.url }}">{{ message.subject }}</a><span class="dash-stock">{{ message.name }} · {{ message.created|date:"d M" }}</span></li>
+                    {% endfor %}
+                </ul>
+                {% else %}<p class="dash-empty">No unread messages.</p>{% endif %}
+            </div>
+        </div>
+    </aside>
+</div>
+
+{{ chart_data|json_script:"malandula-dashboard-data" }}

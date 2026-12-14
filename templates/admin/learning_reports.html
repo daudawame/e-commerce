@@ -1,0 +1,91 @@
+{% extends "admin/dashboard_base.html" %}
+{% load store_extras %}
+
+{% block bodyclass %}page-learning-reports{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Learning reports</span>
+            <h1>Learning analytics</h1>
+            <p>Every figure is calculated from learning centre records in the SQLite database.</p>
+        </div>
+        <div class="dash-page-head-actions">
+            <a class="dash-btn dash-btn-ghost" href="{{ links.bookings_export }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Bookings CSV</a>
+            <a class="dash-btn dash-btn-primary" href="{{ links.learning_overview }}">Learning overview</a>
+        </div>
+    </header>
+
+    <section class="dash-learning-stats" aria-label="Learning report figures">
+        {% include "admin/includes/stat_card.html" with tone='purple' label='Total participants' value=total_participants icon='fa-users' note='All booking records' href=links.bookings %}
+        {% include "admin/includes/stat_card.html" with tone='blue' label='Active participants' value=active_participants icon='fa-user-check' note='Pending, confirmed and attended' href=links.bookings %}
+        {% include "admin/includes/stat_card.html" with tone='orange' label='Completed sessions' value=learning_stats.completed_sessions icon='fa-circle-check' note='Training delivered' href=links.sessions %}
+        {% include "admin/includes/stat_card.html" with tone='grey' label='Training programmes' value=learning_stats.programmes icon='fa-diagram-project' note='Available to visitors' href=links.programmes %}
+    </section>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div><h2>Bookings by status</h2><p>Current status of every booking request</p></div>
+            </header>
+            <ul class="dash-list-compact">
+                {% for value, count in booking_statuses.items %}
+                <li><span>{{ value|capfirst }}</span><strong>{{ count }}</strong></li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div><h2>Bookings received</h2><p>Last six calendar months</p></div>
+            </header>
+            <div class="dash-mini-trend">
+                {% for month in monthly_bookings %}
+                <div class="dash-bar-col" title="{{ month.label }} · {{ month.count }} booking(s)">
+                    <div class="dash-bar-track"><div class="dash-bar" style="height: {% widthratio month.count 5 100 %}%"></div></div>
+                    <span>{{ month.label }}</span>
+                    <small>{{ month.count }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </article>
+    </section>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div><h2>Popular programmes</h2><p>Ranked by the number of session bookings</p></div>
+                <a class="dash-link" href="{{ links.programmes }}">Manage programmes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </header>
+            {% if popular_programmes %}
+            <ul class="dash-list-compact">
+                {% for programme in popular_programmes %}
+                <li>
+                    <span><strong>{{ programme.name }}</strong><br><small>{{ programme.get_training_type_display }}</small></span>
+                    <strong>{{ programme.bookings|default:0 }}</strong>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="dash-empty">No programme bookings have been recorded yet.</p>{% endif %}
+        </article>
+
+        <article class="dash-panel">
+            <header class="dash-panel-head">
+                <div><h2>Upcoming capacity</h2><p>Seats already taken in open sessions</p></div>
+                <a class="dash-link" href="{{ links.sessions }}">Manage sessions <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </header>
+            {% if upcoming_sessions %}
+            <ul class="dash-list-compact">
+                {% for item in upcoming_sessions %}
+                <li>
+                    <span><strong>{{ item.session.title }}</strong><br><small>{{ item.session.date|date:"d M Y" }} · {{ item.session.programme.name }}</small></span>
+                    <span>{{ item.seats_taken }} / {{ item.capacity }}<br><small>{{ item.available_seats }} free</small></span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="dash-empty">There are no open sessions at the moment.</p>{% endif %}
+        </article>
+    </section>
+</div>
+{% endblock %}

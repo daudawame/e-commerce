@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | Malandula Enterprise{% endblock %}
+{% block meta_description %}{% if active_category %}{{ page_subtitle }} Browse published Malandula Enterprise photos in this category.{% else %}Browse published photos of beekeeping, honey harvesting, processing, training, beehive installation and business activities from Malandula Enterprise.{% endif %}{% endblock %}
+{% block og_title %}{{ page_title }} | Malandula Enterprise{% endblock %}
+{% block og_description %}{{ page_subtitle }}{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+<link rel="stylesheet" href="{% static 'css/gallery.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Page hero -->
+<section class="learning-hero learning-hero-compact gallery-hero">
+    <div class="learning-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-9">
+                <p class="section-eyebrow light reveal"><span></span> Business Activities</p>
+                <h1 class="learning-hero-title reveal">{{ page_title }}</h1>
+                <p class="learning-hero-lead reveal">{{ page_subtitle }}</p>
+                <div class="learning-hero-actions reveal">
+                    <a class="btn btn-honey" href="{% url 'store:home' %}">Back to Home</a>
+                    <a class="btn btn-outline-light" href="{% url 'store:contact' %}">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gallery library -->
+<section class="learning-section gallery-library-section">
+    <div class="container">
+        <form class="learning-filters reveal" method="get" action="{{ request.path }}" role="search">
+            <div class="learning-search-box">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <label class="visually-hidden" for="gallery-search">Search gallery photos</label>
+                <input id="gallery-search" type="search" name="q" value="{{ query }}" placeholder="Search photos, activities or categories..." autocomplete="off">
+                <button type="submit" class="btn btn-forest">Search</button>
+            </div>
+            <div class="learning-sort-box">
+                <label class="visually-hidden" for="gallery-sort">Sort photos</label>
+                <select id="gallery-sort" class="auto-submit" name="sort">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+                    <option value="order" {% if sort == 'order' %}selected{% endif %}>Gallery order</option>
+                    <option value="title" {% if sort == 'title' %}selected{% endif %}>Title A–Z</option>
+                </select>
+            </div>
+        </form>
+
+        <div class="learning-chips reveal">
+            <a class="learning-chip {% if not active_category %}active{% endif %}" href="{% url 'gallery:home' %}">All Photos</a>
+            {% for category in categories %}
+            <a class="learning-chip {% if active_category.pk == category.pk %}active{% endif %}" href="{{ category.get_absolute_url }}">
+                <i class="{{ category.icon }}" aria-hidden="true"></i> {{ category.name }} <span>{{ category.photo_count }}</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="learning-results-count reveal">
+            <p>{% if query %}Results for <strong>“{{ query }}”</strong>{% else %}Showing {{ page_obj.paginator.count }} published photo{{ page_obj.paginator.count|pluralize }}{% endif %}</p>
+            {% if query or sort != 'newest' %}<a href="{{ request.path }}">Clear filters</a>{% endif %}
+        </div>
+
+        {% if photos %}
+        <div class="gallery-masonry reveal">
+            {% for photo in photos %}
+            {% include 'gallery/includes/photo_card.html' with photo=photo %}
+            {% endfor %}
+        </div>
+        {% include 'gallery/includes/pagination.html' %}
+        {% else %}
+        <div class="gallery-empty reveal">
+            <span class="gallery-empty-icon"><i class="fa-regular fa-images" aria-hidden="true"></i></span>
+            <h3>No photos found</h3>
+            <p>{% if query %}We could not find a photo matching “{{ query }}”. Try another search or browse all photos.{% else %}Published activity photos will appear here once they are added.{% endif %}</p>
+            <a class="btn btn-forest" href="{% url 'gallery:home' %}">Browse All Photos</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="cta-section cta-section-sm">
+    <div class="cta-overlay" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="cta-content reveal">
+            <p class="section-eyebrow light"><span></span> Stay connected</p>
+            <h2>See what we are <em>doing</em></h2>
+            <p>Follow our beekeeping work, honey production and community activities through the Malandula photo gallery.</p>
+            <div class="cta-actions">
+                <a class="btn btn-honey btn-lg" href="{% url 'store:contact' %}">Contact Us <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="btn btn-outline-light btn-lg" href="{% url 'store:home' %}">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

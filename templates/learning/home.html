@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Beekeeping Learning Centre | Malandula Enterprise{% endblock %}
+{% block meta_description %}Explore beekeeping articles, step-by-step tutorials, educational videos, honey harvesting guides and FAQs from Malandula Enterprise in Malawi.{% endblock %}
+{% block og_title %}Beekeeping Learning Centre | Malandula{% endblock %}
+{% block og_description %}Explore beekeeping articles, tutorials, videos, harvesting guides and FAQs from Malandula Enterprise.{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Learning hero -->
+<section class="learning-hero">
+    <div class="learning-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-8">
+                <p class="section-eyebrow light reveal"><span></span> Beekeeping Learning Centre</p>
+                <h1 class="learning-hero-title reveal">Knowledge for <span>every hive</span></h1>
+                <p class="learning-hero-lead reveal">Practical articles, step-by-step tutorials, educational videos and answers for beekeepers, farmers and honey lovers. Everything here is prepared and maintained by Malandula Enterprise.</p>
+                <div class="learning-hero-actions reveal">
+                    <a class="btn btn-honey btn-lg" href="{% url 'learning:book' %}"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Book a Training Session</a>
+                    <a class="btn btn-outline-light btn-lg" href="{% url 'learning:materials' %}">Learning Materials</a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="learning-stats reveal">
+                    <div class="learning-stat"><strong>{{ total_articles }}</strong><span>Articles</span></div>
+                    <div class="learning-stat"><strong>{{ total_tutorials }}</strong><span>Tutorials</span></div>
+                    <div class="learning-stat"><strong>{{ total_videos }}</strong><span>Videos</span></div>
+                    <div class="learning-stat"><strong>{{ total_faqs }}</strong><span>Answers</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'learning/includes/centre_nav.html' %}
+
+<!-- Introduction to learning opportunities -->
+<section class="learning-section learning-intro-section">
+    <div class="container">
+        <div class="learning-intro-card reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Learn with us</p>
+                <h2>Practical beekeeping knowledge, <em>step by step</em></h2>
+                <p>Learn at your own pace with written materials, illustrated tutorials and short videos,
+                    then put your new skills into practice with a hands-on training session at our apiary
+                    or online. All content is prepared by the Malandula Enterprise team in Malawi.</p>
+            </div>
+            <div class="learning-intro-actions">
+                <a class="btn btn-honey" href="{% url 'learning:book' %}"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Book a Training Session</a>
+                <a class="btn btn-outline-forest" href="{% url 'learning:materials' %}">Explore Materials</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="learning-section">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Explore by topic</p>
+                <h2>Choose a <em>learning path</em></h2>
+                <p>Eight beekeeping topics to explore at your own pace.</p>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'learning:articles' %}">Browse All Articles <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-sm-6 col-lg-3">
+                <a class="learning-category-card reveal" href="{{ category.get_absolute_url }}">
+                    <span class="learning-category-icon"><i class="{{ category.icon }}" aria-hidden="true"></i></span>
+                    <h3>{{ category.name }}</h3>
+                    <p>{{ category.description }}</p>
+                    <span class="learning-category-count"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> {{ category.article_count }} article{{ category.article_count|pluralize }}</span>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="learning-empty reveal">
+                    <span class="learning-empty-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+                    <h3>Categories are being prepared</h3>
+                    <p>Our learning topics will appear here once they have been set up.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured articles -->
+{% if featured_articles %}
+<section class="learning-section learning-section-soft">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Featured reading</p>
+                <h2>Start with these <em>articles</em></h2>
+                <p>Hand-picked learning material from the Malandula Centre.</p>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'learning:articles' %}">See All Articles <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for article in featured_articles %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'learning/includes/article_card.html' with article=article %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Latest articles -->
+<section class="learning-section {% if not featured_articles %}learning-section-soft{% endif %}">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Latest from the centre</p>
+                <h2>Fresh <em>reading</em></h2>
+                <p>New and recently updated beekeeping information.</p>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'learning:articles' %}">View The Library <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        {% if latest_articles %}
+        <div class="row g-4">
+            {% for article in latest_articles %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'learning/includes/article_card.html' with article=article %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="learning-empty reveal">
+            <span class="learning-empty-icon"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></span>
+            <h3>Articles are on the way</h3>
+            <p>Our first beekeeping articles are being prepared. Check back soon for new reading material.</p>
+            <a class="btn btn-forest" href="{% url 'learning:articles' %}">Visit The Article Library</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Tutorials -->
+<section class="learning-section">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Step by step</p>
+                <h2>Learn one <em>step at a time</em></h2>
+                <p>Follow practical tutorials from beginning to end.</p>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'learning:tutorials' %}">All Tutorials <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        {% if tutorials %}
+        <div class="row g-4">
+            {% for tutorial in tutorials %}
+            <div class="col-md-6 col-lg-4">
+                <a class="learning-tutorial-card reveal" href="{{ tutorial.get_absolute_url }}">
+                    <span class="learning-step-number">{{ forloop.counter }}</span>
+                    <div>
+                        <h3>{{ tutorial.title }}</h3>
+                        <p>{{ tutorial.short_summary }}</p>
+                        <span class="learning-card-link">Open Tutorial <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="learning-empty reveal">
+            <span class="learning-empty-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span>
+            <h3>Tutorials are coming soon</h3>
+            <p>Step-by-step guides will appear here once they are published.</p>
+            <a class="btn btn-forest" href="{% url 'learning:tutorials' %}">See The Tutorial Page</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Educational videos -->
+<section class="learning-section learning-section-soft learning-video-strip">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Watch &amp; learn</p>
+                <h2>Educational <em>videos</em></h2>
+                <p>Visual guides from our video library.</p>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'videos:home' %}">All Videos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        {% if learning_videos %}
+        <div class="row g-4">
+            {% for video in learning_videos %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'videos/includes/video_card.html' with video=video %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="learning-empty reveal">
+            <span class="learning-empty-icon"><i class="fa-regular fa-circle-play" aria-hidden="true"></i></span>
+            <h3>Videos are coming soon</h3>
+            <p>Educational videos will appear here once they are published.</p>
+            <a class="btn btn-forest" href="{% url 'videos:home' %}">Visit The Video Library</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Training programmes -->
+<section class="learning-section">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Learn by doing</p>
+                <h2>Available <em>training programmes</em></h2>
+                <p>Practical, classroom and online training for beekeepers and farmers.</p>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'learning:programmes' %}">All Programmes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        {% if programmes %}
+        <div class="row g-4">
+            {% for programme in programmes %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'learning/includes/programme_card.html' with programme=programme %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="learning-empty reveal">
+            <span class="learning-empty-icon"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></span>
+            <h3>Programmes are being prepared</h3>
+            <p>Our first training programmes will appear here once they are published.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Upcoming training sessions -->
+<section class="learning-section learning-section-soft">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Reserve your place</p>
+                <h2>Upcoming <em>training sessions</em></h2>
+                <p>Choose a scheduled session and book in a few simple steps.</p>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'learning:sessions' %}">All Sessions <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        {% if upcoming_sessions %}
+        <div class="row g-4">
+            {% for session in upcoming_sessions %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'learning/includes/session_card.html' with session=session %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="learning-empty reveal">
+            <span class="learning-empty-icon"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i></span>
+            <h3>No open sessions right now</h3>
+            <p>New dates are added regularly. Contact us if you would like to arrange a group session.</p>
+            <a class="btn btn-forest" href="{% url 'learning:book' %}">Book a Session</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Frequently asked questions -->
+{% if faqs %}
+<section class="learning-section">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Quick answers</p>
+                <h2>Frequently asked <em>questions</em></h2>
+                <p>Short answers to the questions we hear most often.</p>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'learning:faq' %}">All FAQs <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="accordion reveal" id="home-learning-faq">
+            {% for faq in faqs %}
+            <div class="accordion-item learning-faq-item">
+                <h2 class="accordion-header" id="home-faq-heading-{{ faq.pk }}">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#home-faq-collapse-{{ faq.pk }}" aria-expanded="false" aria-controls="home-faq-collapse-{{ faq.pk }}">
+                        {{ faq.question }}
+                    </button>
+                </h2>
+                <div id="home-faq-collapse-{{ faq.pk }}" class="accordion-collapse collapse" data-bs-parent="#home-learning-faq" aria-labelledby="home-faq-heading-{{ faq.pk }}">
+                    <div class="accordion-body">{{ faq.answer|linebreaks }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="cta-section cta-section-sm">
+    <div class="cta-overlay" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="cta-content reveal">
+            <p class="section-eyebrow light"><span></span> Learn with Malandula</p>
+            <h2>Questions about <em>your apiary?</em></h2>
+            <p>Our team in Dwangwa is happy to help you find the right information, equipment and next steps. Call us on <a class="cta-phone" href="tel:{{ business_phone|cut:' ' }}">{{ business_phone }}</a> or chat with us on WhatsApp.</p>
+            <div class="cta-actions">
+                <a class="btn btn-honey btn-lg" href="{% url 'store:contact' %}">Contact &amp; Support <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="btn btn-outline-light btn-lg" href="{{ business_whatsapp_url }}" target="_blank" rel="noopener">WhatsApp Us</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+<figure class="gallery-masonry-item reveal" id="photo-{{ photo.pk }}" data-gallery-item>
+    <button class="gallery-photo-button" type="button"
+            data-lightbox-trigger
+            data-src="{{ photo.image.url }}"
+            data-title="{{ photo.title }}"
+            data-description="{{ photo.short_description }}"
+            data-category="{{ photo.category.name }}"
+            aria-label="Open {{ photo.title }} in the photo viewer">
+        <img src="{{ photo.image.url }}"
+             {% if photo.image_srcset %}srcset="{{ photo.image_srcset }}" sizes="{{ photo.image_sizes }}"{% endif %}
+             {% if photo.image_width %}width="{{ photo.image_width }}" height="{{ photo.image_height }}"{% endif %}
+             alt="{{ photo.title }}" loading="lazy" decoding="async">
+        <span class="gallery-photo-zoom" aria-hidden="true"><i class="fa-solid fa-expand"></i></span>
+    </button>
+    <figcaption class="gallery-photo-caption">
+        <span class="gallery-photo-category"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> {{ photo.category.name }}</span>
+        <h3>{{ photo.title }}</h3>
+        {% if photo.description %}<p>{{ photo.short_description }}</p>{% endif %}
+    </figcaption>
+</figure>

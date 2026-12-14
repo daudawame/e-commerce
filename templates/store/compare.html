@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Compare Products | Malandula Enterprise{% endblock %}
+{% block meta_description %}Compare honey and beekeeping products by price, description, specifications and availability.{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <h1>Compare products</h1>
+        <p>Compare up to four products side by side. Swipe the table on your phone.</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container">
+        {% if products %}
+        <div class="section-title-row">
+            <p class="mb-0">{{ products|length }} product{{ products|length|pluralize }} selected</p>
+            <form method="post" action="{% url 'store:compare_clear' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-forest btn-touch">Clear comparison</button>
+            </form>
+        </div>
+        <div class="table-scroll">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Detail</th>
+                        {% for product in products %}<th scope="col">{{ product.name }}</th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Image</th>
+                        {% for product in products %}
+                        <td><a href="{{ product.get_absolute_url }}"><img src="{{ product.image_url }}" {% if product.image_srcset %}srcset="{{ product.image_srcset }}" sizes="130px"{% endif %} alt="{{ product.name }}" loading="lazy" decoding="async"></a></td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Category</th>
+                        {% for product in products %}
+                        <td>{{ product.category.name }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Price</th>
+                        {% for product in products %}
+                        <td><strong>MK {{ product.display_price|mwk }}</strong>{% if product.on_offer %}<br><span class="price-old">MK {{ product.price|mwk }}</span>{% endif %}{% if product.unit %}<br><small>{{ product.unit }}</small>{% endif %}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Description</th>
+                        {% for product in products %}<td>{{ product.short_description }}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Specifications</th>
+                        {% for product in products %}
+                        <td>
+                            {% if product.specification_list %}
+                            <ul>{% for line in product.specification_list %}<li>{{ line }}</li>{% endfor %}</ul>
+                            {% else %}<span class="text-muted">Not specified</span>{% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Availability</th>
+                        {% for product in products %}<td>{% if product.in_stock %}In stock ({{ product.stock }}){% else %}Out of stock{% endif %}</td>{% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Actions</th>
+                        {% for product in products %}
+                        <td>
+                            <div class="quick-actions">
+                                <a class="btn btn-forest btn-touch" href="{{ product.get_absolute_url }}">View</a>
+                                <form method="post" action="{% url 'store:compare_remove' product.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-touch">Remove</button>
+                                </form>
+                            </div>
+                        </td>
+                        {% endfor %}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state reveal">
+            <div class="empty-icon"><i class="fa-solid fa-code-compare" aria-hidden="true"></i></div>
+            <h2>Nothing to compare yet</h2>
+            <p>Use the compare button on a product card to add products here.</p>
+            <a class="btn btn-honey btn-lg" href="{% url 'store:shop' %}">Browse Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

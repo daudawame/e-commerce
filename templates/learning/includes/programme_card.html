@@ -1,0 +1,27 @@
+<article class="learning-programme-card reveal">
+    <a class="learning-programme-media" href="{{ programme.get_absolute_url }}" aria-label="View {{ programme.name }}">
+        {% if programme.image_url %}
+        <img src="{{ programme.image_url }}"
+             {% if programme.image_srcset %}srcset="{{ programme.image_srcset }}" sizes="{{ programme.image_sizes }}"{% endif %}
+             {% if programme.image_width %}width="{{ programme.image_width }}" height="{{ programme.image_height }}"{% endif %}
+             alt="Training session for {{ programme.name }}" loading="lazy" decoding="async">
+        {% else %}
+        <span class="learning-card-placeholder"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></span>
+        {% endif %}
+        <span class="learning-card-format">{{ programme.get_training_type_display }}</span>
+    </a>
+    <div class="learning-programme-body">
+        <span class="learning-card-category"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> {{ programme.category.name }}</span>
+        <h3><a href="{{ programme.get_absolute_url }}">{{ programme.name }}</a></h3>
+        <p>{{ programme.description|truncatechars:150 }}</p>
+        <ul class="learning-programme-facts">
+            <li><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ programme.duration }}</li>
+            {% if programme.location %}<li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ programme.location }}</li>{% endif %}
+            {% if programme.session_count %}<li><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> {{ programme.session_count }} open session{{ programme.session_count|pluralize }}</li>{% endif %}
+        </ul>
+        <div class="learning-programme-actions">
+            <a class="learning-card-link" href="{{ programme.get_absolute_url }}">View Programme <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="btn btn-honey btn-sm" href="{% url 'learning:book' %}?programme={{ programme.slug }}">Book Now</a>
+        </div>
+    </div>
+</article>

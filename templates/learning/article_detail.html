@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}{{ article.title }} | Malandula Learning Centre{% endblock %}
+{% block meta_description %}{{ article.short_summary }}{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_description %}{{ article.short_summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ og_image_url }}{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">{{ article_schema|jsonld }}</script>
+{% endblock %}
+
+{% block content %}
+{% include 'learning/includes/centre_nav.html' %}
+
+<section class="section learning-article-section">
+    <div class="container">
+        <nav class="learning-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'learning:home' %}">Learning Centre</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'learning:articles' %}">Articles</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ article.category.get_absolute_url }}">{{ article.category.name }}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ article.title }}</span>
+        </nav>
+
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-8">
+                <div class="learning-article-head reveal">
+                    <span class="learning-card-category"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> {{ article.category.name }}</span>
+                    <h1>{{ article.title }}</h1>
+                    <div class="learning-article-meta">
+                        <span><i class="fa-solid fa-tag" aria-hidden="true"></i> {{ article.format_label }}</span>
+                        <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ article.created_at|date:"d M Y" }}</span>
+                        <span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ article.reading_time }} min read</span>
+                        {% if article.duration %}<span><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> {{ article.duration }}</span>{% endif %}
+                        <span><i class="fa-solid fa-signal" aria-hidden="true"></i> {{ article.get_difficulty_display }}</span>
+                        <span><i class="fa-solid fa-user-pen" aria-hidden="true"></i> {{ article.author_name }}</span>
+                    </div>
+                </div>
+
+                {% if article.image %}
+                <img class="learning-article-image reveal" src="{{ article.image.url }}"
+                     {% if article.image_srcset %}srcset="{{ article.image_srcset }}" sizes="{{ article.image_sizes }}"{% endif %}
+                     {% if article.image_width %}width="{{ article.image_width }}" height="{{ article.image_height }}"{% endif %}
+                     alt="Cover image for {{ article.title }}" loading="lazy" decoding="async">
+                {% endif %}
+
+                {% if article.summary %}
+                <p class="learning-article-lead reveal">{{ article.summary }}</p>
+                {% endif %}
+
+                {% if article.document %}
+                <div class="learning-download-card reveal">
+                    <span class="learning-download-icon"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></span>
+                    <div>
+                        <strong>Download this learning resource</strong>
+                        <small>{{ article.document_name }} · Published material</small>
+                    </div>
+                    <a class="btn btn-forest" href="{{ article.document_url }}" download><i class="fa-solid fa-download" aria-hidden="true"></i> Download</a>
+                </div>
+                {% endif %}
+
+                <div class="learning-article-body reveal">{{ article.body|linebreaks }}</div>
+
+                {% if steps %}
+                <section class="learning-steps-section reveal">
+                    <div class="learning-section-head">
+                        <div>
+                            <p class="section-eyebrow"><span></span> Step by step</p>
+                            <h2>Follow the <em>steps</em></h2>
+                        </div>
+                    </div>
+                    <ol class="learning-steps">
+                        {% for step in steps %}
+                        <li class="learning-step">
+                            <span class="learning-step-index">{{ forloop.counter }}</span>
+                            <div class="learning-step-content">
+                                <h3>{{ step.title }}</h3>
+                                {{ step.body|linebreaks }}
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </section>
+                {% endif %}
+
+                {% if photos %}
+                <section class="learning-photos-section reveal">
+                    <div class="learning-section-head">
+                        <div>
+                            <p class="section-eyebrow"><span></span> See it clearly</p>
+                            <h2>Supporting <em>photographs</em></h2>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        {% for photo in photos %}
+                        <div class="col-6 col-md-4">
+                            <figure class="learning-photo">
+                                <img src="{{ photo.image.url }}"
+                                     {% if photo.image_srcset %}srcset="{{ photo.image_srcset }}" sizes="{{ photo.image_sizes }}"{% endif %}
+                                     {% if photo.image_width %}width="{{ photo.image_width }}" height="{{ photo.image_height }}"{% endif %}
+                                     alt="{{ photo.caption|default:article.title }}" loading="lazy" decoding="async">
+                                {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
+                            </figure>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if supporting_videos %}
+                <section class="learning-video-section reveal">
+                    <div class="learning-section-head">
+                        <div>
+                            <p class="section-eyebrow"><span></span> More to watch</p>
+                            <h2>Related <em>videos</em></h2>
+                        </div>
+                    </div>
+                    <div class="row g-4">
+                        {% for related_video in supporting_videos %}
+                        <div class="col-md-6">
+                            {% include 'videos/includes/video_card.html' with video=related_video %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if article.video and article.video.is_published %}
+                <section class="learning-video-section reveal">
+                    <div class="learning-section-head">
+                        <div>
+                            <p class="section-eyebrow"><span></span> Watch &amp; learn</p>
+                            <h2>Related <em>video</em></h2>
+                        </div>
+                        <a class="btn btn-outline-forest" href="{{ article.video.get_absolute_url }}">Open Video Page <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                    {% include 'videos/includes/video_player.html' with video=article.video %}
+                    <p class="mt-3 mb-0"><strong>{{ article.video.title }}</strong></p>
+                </section>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <aside class="learning-side-card reveal">
+                    <span class="learning-card-category"><i class="fa-solid fa-compass" aria-hidden="true"></i> Keep exploring</span>
+                    <h2>{{ article.category.name }}</h2>
+                    {% if article.category.description %}<p>{{ article.category.description }}</p>{% endif %}
+                    <a class="btn btn-honey" href="{{ article.category.get_absolute_url }}">More In This Topic <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    <a class="learning-side-link" href="{% url 'learning:articles' %}"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Browse all articles</a>
+                    <a class="learning-side-link" href="{% url 'learning:tutorials' %}"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Follow step-by-step tutorials</a>
+                    <a class="learning-side-link" href="{% url 'learning:programmes' %}"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> Browse training programmes</a>
+                    <a class="learning-side-link" href="{% url 'learning:book' %}"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Book a training session</a>
+                    <a class="learning-side-link" href="{% url 'learning:faq' %}"><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Read frequently asked questions</a>
+                    <a class="learning-side-link" href="{% url 'store:contact' %}"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Ask Malandula a question</a>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if related_articles %}
+<section class="learning-section learning-section-soft">
+    <div class="container">
+        <div class="learning-section-head reveal">
+            <div>
+                <p class="section-eyebrow"><span></span> Keep reading</p>
+                <h2>Related <em>articles</em></h2>
+            </div>
+            <a class="btn btn-outline-forest" href="{% url 'learning:articles' %}">All Articles <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="row g-4">
+            {% for related in related_articles %}
+            <div class="col-md-6 col-lg-4">
+                {% include 'learning/includes/article_card.html' with article=related %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="cta-section cta-section-sm">
+    <div class="cta-overlay" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="cta-content reveal">
+            <p class="section-eyebrow light"><span></span> Continue learning</p>
+            <h2>Build your <em>confidence</em></h2>
+            <p>Explore more guides, videos and answers from the Malandula Learning Centre.</p>
+            <div class="cta-actions">
+                <a class="btn btn-honey btn-lg" href="{% url 'learning:articles' %}">Browse Articles <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="btn btn-outline-light btn-lg" href="{% url 'videos:home' %}">Watch Videos</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

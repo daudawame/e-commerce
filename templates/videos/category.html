@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ active_category.name }} Videos | Malandula Enterprise{% endblock %}
+{% block meta_description %}{{ active_category.description|default:"Watch videos about beekeeping, honey and sustainable agriculture." }}{% endblock %}
+{% block og_title %}{{ active_category.name }} Videos | Malandula{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/videos.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="video-hero video-hero-compact">
+    <div class="video-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <p class="section-eyebrow light reveal"><span></span> Video category</p>
+        <h1 class="video-hero-title reveal">{{ active_category.name }}</h1>
+        <p class="video-hero-lead reveal">{{ active_category.description|default:"Watch our latest videos in this category." }}</p>
+        <div class="video-hero-actions reveal">
+            <a class="btn btn-outline-light" href="{% url 'videos:categories' %}">All Categories</a>
+        </div>
+    </div>
+</section>
+
+<section class="section video-library-section">
+    <div class="container">
+        <form class="video-filters reveal" method="get" action="{{ request.path }}" role="search">
+            <div class="video-search-box">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <label class="visually-hidden" for="video-search">Search videos in {{ active_category.name }}</label>
+                <input id="video-search" type="search" name="q" value="{{ query }}" placeholder="Search in this category..." autocomplete="off">
+                <button type="submit" class="btn btn-forest">Search</button>
+            </div>
+            <div class="video-sort-box">
+                <label class="visually-hidden" for="video-sort">Sort videos</label>
+                <select id="video-sort" class="auto-submit" name="sort">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+                    <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured first</option>
+                    <option value="title" {% if sort == 'title' %}selected{% endif %}>Title A–Z</option>
+                </select>
+            </div>
+        </form>
+
+        <div class="video-category-chips reveal">
+            <a class="video-chip {% if not active_category %}active{% endif %}" href="{% url 'videos:home' %}">All videos</a>
+            {% for category in categories %}
+            <a class="video-chip {% if category.pk == active_category.pk %}active{% endif %}" href="{{ category.get_absolute_url }}">{{ category.name }} <span>{{ category.video_count }}</span></a>
+            {% endfor %}
+        </div>
+
+        <div class="video-results-count reveal">
+            <p>{% if query %}Results for <strong>“{{ query }}”</strong> in {{ active_category.name }}{% else %}{{ total_videos }} video{{ total_videos|pluralize }} in {{ active_category.name }}{% endif %}</p>
+            {% if query or sort != 'newest' %}<a href="{{ request.path }}">Clear filters</a>{% endif %}
+        </div>
+
+        {% include 'videos/includes/video_list.html' %}
+    </div>
+</section>
+{% endblock %}

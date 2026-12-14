@@ -1,0 +1,53 @@
+{% extends "admin/dashboard_base.html" %}
+{% load store_extras %}
+
+{% block bodyclass %}page-customers{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-page">
+    <header class="dash-page-head">
+        <div>
+            <span class="dash-kicker">Relationships</span>
+            <h1>Customers</h1>
+            <p>Customer records are derived from real checkout details. Accounts are the registered Django users.</p>
+        </div>
+        <a class="dash-btn dash-btn-primary" href="{{ links.export_orders }}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> Export orders</a>
+    </header>
+
+    <section class="dash-stats dash-stats-four" aria-label="Customer summary">
+        {% include "admin/includes/stat_card.html" with tone='purple' label='Total customers' value=total_customers icon='fa-users' note='Distinct order identities' %}
+        {% include "admin/includes/stat_card.html" with tone='blue' label='New this month' value=new_customers icon='fa-user-plus' note='First order this month' %}
+        {% include "admin/includes/stat_card.html" with tone='orange' label='Total orders' value=total_orders icon='fa-cart-shopping' note='All recorded orders' %}
+        {% include "admin/includes/stat_card.html" with tone='grey' label='Monthly revenue' value=monthly_revenue currency=True icon='fa-coins' note='Recognised orders' %}
+    </section>
+
+    <section class="dash-row dash-row-main">
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Recent customer orders</h2><p>Who ordered most recently</p></div><a class="dash-link" href="{{ links.orders }}">All orders <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+            {% if recent_orders %}
+            <div class="dash-table-wrap"><table class="dash-table">
+                <thead><tr><th>Customer</th><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+                <tbody>{% for order in recent_orders %}
+                <tr><td>{{ order.customer }}</td><td><a href="{{ order.url }}">{{ order.reference }}</a></td><td>{{ order.created|date:"d M, H:i" }}</td><td>MK {{ order.total|mwk }}</td><td>{% include "admin/includes/status_badge.html" with status_key=order.status_key label=order.status %}</td></tr>
+                {% endfor %}</tbody>
+            </table></div>
+            {% else %}<p class="dash-empty">No customer orders yet.</p>{% endif %}
+        </article>
+
+        <article class="dash-panel">
+            <header class="dash-panel-head"><div><h2>Recent registrations</h2><p>Administrator and staff accounts</p></div><a class="dash-link" href="{% url 'admin:auth_user_changelist' %}">Manage users <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></header>
+            {% if recent_registrations %}
+            <ul class="dash-activity-list">
+                {% for account in recent_registrations %}
+                <li>
+                    <span class="dash-activity-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+                    <span><strong>{% firstof account.get_full_name account.username %}</strong><small>{{ account.email|default:"No email on file" }}</small></span>
+                    <b>{{ account.date_joined|date:"d M Y" }}</b>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}<p class="dash-empty">No registered accounts.</p>{% endif %}
+        </article>
+    </section>
+</div>
+{% endblock %}

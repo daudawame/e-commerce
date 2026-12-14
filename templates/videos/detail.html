@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}{{ video.title }} | Malandula Videos{% endblock %}
+{% block meta_description %}{{ video.short_description }}{% endblock %}
+{% block og_title %}{{ video.title }}{% endblock %}
+{% block og_description %}{{ video.short_description }}{% endblock %}
+{% block og_type %}video{% endblock %}
+{% block og_image %}{{ og_image_url }}{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'css/videos.css' %}">
+{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">{{ video_schema|jsonld }}</script>
+{% endblock %}
+
+{% block content %}
+<section class="section video-detail-section">
+    <div class="container">
+        <nav class="video-breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'videos:home' %}">Videos</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ video.category.get_absolute_url }}">{{ video.category.name }}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ video.title }}</span>
+        </nav>
+
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-8">
+                <div class="video-detail-head reveal">
+                    <span class="video-card-category"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> {{ video.category.name }}</span>
+                    <h1>{{ video.title }}</h1>
+                    <div class="video-detail-meta">
+                        <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ video.created_at|date:"d M Y" }}</span>
+                        {% if video.duration %}<span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ video.duration }}</span>{% endif %}
+                        {% if video.featured %}<span class="video-meta-featured"><i class="fa-solid fa-star" aria-hidden="true"></i> Featured</span>{% endif %}
+                    </div>
+                </div>
+
+                <div class="reveal">
+                    {% include 'videos/includes/video_player.html' with video=video %}
+                </div>
+
+                <div class="video-description reveal">
+                    <h2>About this video</h2>
+                    {{ video.description|linebreaks }}
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <aside class="video-side-card reveal">
+                    <span class="video-side-icon"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></span>
+                    <h2>Learn with Malandula</h2>
+                    <p>Practical advice from our apiary in Dwangwa, Malawi. Have a question after watching?</p>
+                    <a class="btn btn-honey" href="{% url 'store:contact' %}">Ask Us a Question <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    <a class="video-side-link" href="{% url 'videos:home' %}">Browse more videos</a>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if related_videos %}
+<section class="section video-related-section">
+    <div class="container">
+        <div class="section-head reveal">
+            <p class="section-eyebrow"><span></span> Keep watching</p>
+            <h2>Related <em>videos</em></h2>
+        </div>
+        <div class="row g-4">
+            {% for related in related_videos %}
+            <div class="col-md-6 col-lg-3">
+                {% include 'videos/includes/video_card.html' with video=related %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

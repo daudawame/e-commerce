@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Delivery Areas &amp; Charges | Malandula Enterprise{% endblock %}
+{% block meta_description %}See Malandula Enterprise delivery areas, charges and instructions. Delivery fees are managed by our team.{% endblock %}
+{% block og_title %}Delivery Areas &amp; Charges | Malandula Enterprise{% endblock %}
+
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/advanced.css' %}">{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="page-hero-pattern" aria-hidden="true"></div>
+    <div class="container position-relative"><h1>Delivery areas &amp; charges</h1><p>Choose your area at checkout and see the exact delivery fee before placing an order.</p></div>
+</section>
+<section class="section">
+    <div class="container">
+        <div class="delivery-grid">
+            {% for area in areas %}
+            <div class="info-card reveal">
+                <div class="section-title-row">
+                    <h2 class="h5 mb-0">{{ area.name }}</h2>
+                    <span class="status-pill">MK {{ area.fee|mwk }}</span>
+                </div>
+                {% if area.estimated_days %}<p><strong>Estimated delivery:</strong> about {{ area.estimated_days }} day{{ area.estimated_days|pluralize }}</p>{% endif %}
+                <p class="mb-0">{{ area.instructions|default:"Delivery details are confirmed after your order." }}</p>
+            </div>
+            {% empty %}
+            <div class="info-card"><p class="mb-0">Delivery areas are being configured. Please call or WhatsApp us for current delivery charges.</p></div>
+            {% endfor %}
+        </div>
+        {% if business and business.delivery_policy %}
+        <div class="info-card reveal mt-4">
+            <h2>Delivery policy</h2>
+            <p class="mb-0">{{ business.delivery_policy|linebreaks }}</p>
+        </div>
+        {% endif %}
+        <div class="quick-actions mt-4">
+            <a class="btn btn-honey btn-lg btn-touch" href="{% url 'store:shop' %}">Shop Now</a>
+            <a class="btn btn-outline-forest btn-lg btn-touch" href="{{ business_whatsapp_url }}" target="_blank" rel="noopener">Ask about delivery</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
