@@ -11,7 +11,11 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import secrets
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,26 +24,97 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    'SECRET_KEY',
-    'django-insecure-*_9xiyo4hud5p__ac2ra-r8&7*!d@%!wj5mpn4-z&n8d9z+dsd',
-)
+def _env_flag(name, default=False):
+    """Parse a boolean environment variable (1/true/yes/on)."""
+    value = os.environ.get(name, '').strip()
+    if not value:
+        return default
+    return value.lower() in {'1', 'true', 'yes', 'on'}
+
+
+def _env_int(name, default):
+    """Parse an integer environment variable with a clear error on bad input."""
+    value = os.environ.get(name, '').strip()
+    if not value:
+        return default
+    try:
+        return int(value)
+    except ValueError as exc:
+        raise ImproperlyConfigured(f"{name} must be an integer, got {value!r}.") from exc
+
+
+# Render sets RENDER=true automatically. Treat it as production even if DEBUG
+# was left enabled by accident, so SQLite can never be selected on Render.
+IS_RENDER = _env_flag('RENDER')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True').lower() in {'1', 'true', 'yes', 'on'}
+DEBUG = _env_flag('DEBUG', default=not IS_RENDER)
+
+
+def _clean_env(name):
+    """Read a string setting and remove whitespace or accidental quotes."""
+    return os.environ.get(name, '').strip().strip('"').strip("'").strip()
+
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = _clean_env('SECRET_KEY')
+if not SECRET_KEY:
+    if IS_RENDER or not DEBUG:
+        raise ImproperlyConfigured(
+            "SECRET_KEY is required in production. Set it to a long random value "
+            "in the Render environment; never commit it to source control."
+        )
+    # Local development only: ephemeral, so no secret is ever stored in the repo.
+    # Set SECRET_KEY locally too if you want sessions to survive process restarts.
+    SECRET_KEY = secrets.token_urlsafe(50)
+
+RENDER_HOST = _clean_env('RENDER_EXTERNAL_HOSTNAME')
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver').split(',')
+    for host in os.environ.get('ALLOWED_HOSTS', '').split(',')
     if host.strip()
 ]
+if RENDER_HOST and RENDER_HOST not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+if not ALLOWED_HOSTS:
+    if DEBUG:
+        ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]', 'testserver']
+    else:
+        raise ImproperlyConfigured(
+            "ALLOWED_HOSTS is required in production. Set it to your domain "
+            "(Render also provides RENDER_EXTERNAL_HOSTNAME automatically)."
+        )
+
+# Absolute site URL used for canonical links, social sharing and structured data.
+# Derived from Render's hostname when SITE_URL is not configured.
+SITE_URL = _clean_env('SITE_URL').rstrip('/')
+if not SITE_URL:
+    if RENDER_HOST:
+        SITE_URL = f'https://{RENDER_HOST}'
+    elif DEBUG:
+        SITE_URL = 'http://localhost:8000'
+    else:
+        raise ImproperlyConfigured(
+            "SITE_URL is required in production (for example https://example.com)."
+        )
 
 CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
+    origin.strip().rstrip('/')
     for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
 ]
+# Trust Render's HTTPS origin and SITE_URL automatically; explicit values from
+# the environment are still respected. CSRF origins must not contain a path.
+for candidate in (f'https://{RENDER_HOST}' if RENDER_HOST else '', SITE_URL):
+    parsed_origin = urlparse(candidate)
+    origin = (
+        f'{parsed_origin.scheme}://{parsed_origin.netloc}'
+        if parsed_origin.scheme in {'http', 'https'} and parsed_origin.netloc
+        else ''
+    )
+    if origin and origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(origin)
 
 
 # Application definition
@@ -95,40 +170,69 @@ WSGI_APPLICATION = 'victory.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-# Default: SQLite for local/dev. Set DATABASE_URL for Postgres in production
-# (e.g. Render/Neon/Supabase): postgres://USER:PASSWORD@HOST:PORT/NAME
+# Local development: leave DATABASE_URL unset with DEBUG=True to use SQLite.
+# Production (Render/Neon/Supabase): set DATABASE_URL to a PostgreSQL URL, e.g.
+# postgres://USER:PASSWORD@HOST:5432/DBNAME or postgresql://USER:PASSWORD@HOST:5432/DBNAME
+# psycopg[binary] in requirements.txt is the driver used by Django's backend.
 
-DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
-if DATABASE_URL:
-    from urllib.parse import parse_qs, urlparse
 
-    _db = urlparse(DATABASE_URL)
-    _db_scheme = (_db.scheme or '').lower()
-    if _db_scheme in {'postgres', 'postgresql'}:
-        _db_engine = 'django.db.backends.postgresql'
-    else:
-        raise ValueError(f'Unsupported DATABASE_URL scheme: {_db.scheme!r}')
+def _postgres_config(url):
+    """Build a Django DATABASES entry from a PostgreSQL connection URL."""
+    parsed = urlparse(url)
+    scheme = parsed.scheme.lower()
+    if scheme == 'postgres':
+        scheme = 'postgresql'  # Both schemes are valid; Django/psycopg accept either.
+    if scheme != 'postgresql':
+        raise ImproperlyConfigured(
+            f"Unsupported DATABASE_URL scheme: {parsed.scheme!r}. "
+            "Use postgres:// or postgresql:// for PostgreSQL, or leave DATABASE_URL "
+            "unset for local SQLite (DEBUG=True only)."
+        )
 
-    _db_options = {}
-    _db_query = parse_qs(_db.query)
-    if 'sslmode' in _db_query:
-        _db_options['sslmode'] = _db_query['sslmode'][-1]
-    elif not DEBUG:
-        # Managed Postgres hosts commonly require SSL.
-        _db_options['sslmode'] = os.environ.get('DB_SSLMODE', 'require')
+    name = unquote(parsed.path.lstrip('/'))
+    host = parsed.hostname or ''
+    if not name or not host:
+        raise ImproperlyConfigured(
+            "DATABASE_URL must include a database name and host, for example "
+            "postgresql://USER:PASSWORD@HOST:5432/DBNAME."
+        )
 
-    DATABASES = {
-        'default': {
-            'ENGINE': _db_engine,
-            'NAME': _db.path.lstrip('/'),
-            'USER': _db.username or '',
-            'PASSWORD': _db.password or '',
-            'HOST': _db.hostname or '',
-            'PORT': str(_db.port or ''),
-            'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '60')),
-            'OPTIONS': _db_options,
-        }
+    options = {}
+    query = parse_qs(parsed.query)
+    if 'sslmode' in query:
+        options['sslmode'] = query['sslmode'][-1]
+    elif not DEBUG or IS_RENDER:
+        # Managed PostgreSQL hosts (including Render) usually require TLS.
+        sslmode = os.environ.get('DB_SSLMODE', 'require').strip()
+        if sslmode:
+            options['sslmode'] = sslmode
+
+    return {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': name,
+        'USER': unquote(parsed.username or ''),
+        'PASSWORD': unquote(parsed.password or ''),
+        'HOST': host,
+        'PORT': str(parsed.port or ''),
+        'CONN_MAX_AGE': _env_int('DB_CONN_MAX_AGE', 60),
+        'OPTIONS': options,
     }
+
+
+_database_url = _clean_env('DATABASE_URL')
+if _database_url.lower() in {'sqlite', 'sqlite3', 'none', 'null'}:
+    _database_url = ''
+
+if _database_url:
+    DATABASES = {'default': _postgres_config(_database_url)}
+elif IS_RENDER or not DEBUG:
+    # Never silently use SQLite in production: data would be lost on redeploy.
+    raise ImproperlyConfigured(
+        "DATABASE_URL is required in production. On Render, copy the PostgreSQL "
+        "Internal Database URL into the DATABASE_URL environment variable "
+        "(postgres://USER:PASSWORD@HOST:5432/DBNAME). SQLite is allowed only for "
+        "local development with DEBUG=True."
+    )
 else:
     DATABASES = {
         'default': {
@@ -181,8 +285,10 @@ STORAGES = {
     },
     'staticfiles': {
         'BACKEND': (
+            # Hashed manifest files are generated by collectstatic in the
+            # production build. Locally, plain URLs avoid needing a manifest.
             'whitenoise.storage.CompressedManifestStaticFilesStorage'
-            if 'whitenoise.middleware.WhiteNoiseMiddleware' in MIDDLEWARE
+            if not DEBUG and 'whitenoise.middleware.WhiteNoiseMiddleware' in MIDDLEWARE
             else 'django.contrib.staticfiles.storage.StaticFilesStorage'
         ),
     },
@@ -201,24 +307,48 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Local development prints email to the console. Production uses SMTP, with
+# all connection details supplied through environment variables (never code).
+# Django 6.1 uses MAILERS; legacy EMAIL_* settings are not mixed with it.
+if DEBUG:
+    _default_mailer = {'BACKEND': 'django.core.mail.backends.console.EmailBackend'}
+else:
+    _default_mailer = {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': os.environ.get('EMAIL_HOST', 'localhost'),
+            'port': _env_int('EMAIL_PORT', 587),
+            'username': os.environ.get('EMAIL_HOST_USER', ''),
+            'password': os.environ.get('EMAIL_HOST_PASSWORD', ''),
+            'use_tls': _env_flag('EMAIL_USE_TLS', True),
+        },
+    }
+MAILERS = {'default': _default_mailer}
 
-# Email notifications are disabled by default. Set this to True only after a
-# real email backend has been configured. Website notifications always work.
-EMAIL_NOTIFICATIONS_ENABLED = False
-DEFAULT_FROM_EMAIL = 'Malandula Enterprise <no-reply@malandula.example>'
+# Email notifications are disabled by default. Set EMAIL_NOTIFICATIONS_ENABLED
+# to True only after a real email backend has been configured. Website
+# notifications always work.
+EMAIL_NOTIFICATIONS_ENABLED = _env_flag('EMAIL_NOTIFICATIONS_ENABLED', False)
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL',
+    'Malandula Enterprise <no-reply@malandula.example>',
+)
 
-# Absolute site URL used for canonical links, social sharing and structured data.
-SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000')
+# SITE_URL is configured above (from SITE_URL or Render's hostname).
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+X_FRAME_OPTIONS = 'DENY'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Render terminates TLS at its proxy. SECURE_PROXY_SSL_HEADER above lets
+    # Django see HTTPS, so the redirect does not loop.
+    SECURE_SSL_REDIRECT = _env_flag('SECURE_SSL_REDIRECT', default=IS_RENDER)
+    SECURE_HSTS_SECONDS = _env_int('SECURE_HSTS_SECONDS', 0)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = bool(SECURE_HSTS_SECONDS)
+    SECURE_HSTS_PRELOAD = bool(SECURE_HSTS_SECONDS)
 
 # Click-to-chat workflow only. Malandula never claims a WhatsApp message was
 # sent automatically.

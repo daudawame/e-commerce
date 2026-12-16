@@ -57,7 +57,7 @@ A modern, responsive Django e-commerce website for **Malandula Enterprise and Ge
 ## Tech Stack
 
 - Python 3 / Django 6
-- SQLite (development database)
+- SQLite (local development) / PostgreSQL via `DATABASE_URL` (production)
 - HTML5, CSS3, JavaScript
 - Bootstrap 5.3
 - Font Awesome 6
@@ -439,14 +439,15 @@ If you replace the photographs with your own product photography, keep the same 
 
 ## Before Going Live
 
-- Set `DEBUG = False` in `victory/settings.py`
-- Replace `SECRET_KEY` with an environment variable
-- Set `ALLOWED_HOSTS` to your domain
-- Run `python manage.py collectstatic`
+- Set `DEBUG=False` as an environment variable (it defaults to `False` on Render)
+- Set `SECRET_KEY` as an environment variable (never commit it)
+- Set `DATABASE_URL` to your PostgreSQL URL (`postgres://` or `postgresql://`); SQLite is local-only
+- Set `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` to your domain (Render values are derived automatically)
+- Run `python manage.py collectstatic` and `python manage.py migrate`
 - Run `python manage.py optimize_images --force --static` after final image replacements
 - Verify `/sitemap.xml` and `/robots.txt` on the production domain
 - Serve media and static files through your web server or a CDN
 - Use a production database (PostgreSQL is recommended) for higher traffic
-- Configure a real email backend and set `EMAIL_NOTIFICATIONS_ENABLED = True` only if you want training emails; otherwise leave email notices off in **Learning settings**
+- Configure a real email backend with the `EMAIL_*` environment variables and set `EMAIL_NOTIFICATIONS_ENABLED=True` only if you want training emails; otherwise leave email notices off in **Learning settings**
 - Review **Learning settings** for booking approval and approaching-session notices before accepting bookings
 - Add HTTPS and secure-cookie settings
