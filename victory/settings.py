@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
-import secrets
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -57,16 +56,17 @@ def _clean_env(name):
 
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = _clean_env('SECRET_KEY')
+# Read from the environment; never commit a real production key.
+SECRET_KEY = os.environ.get('SECRET_KEY', '').strip().strip('"').strip("'")
 if not SECRET_KEY:
-    if IS_RENDER or not DEBUG:
+    if DEBUG and not IS_RENDER:
+        # Development-only fallback. Not used on Render and not used when DEBUG=False.
+        SECRET_KEY = 'django-insecure-local-dev-only-do-not-use-in-production-change-me'
+    else:
         raise ImproperlyConfigured(
             "SECRET_KEY is required in production. Set it to a long random value "
             "in the Render environment; never commit it to source control."
         )
-    # Local development only: ephemeral, so no secret is ever stored in the repo.
-    # Set SECRET_KEY locally too if you want sessions to survive process restarts.
-    SECRET_KEY = secrets.token_urlsafe(50)
 
 RENDER_HOST = _clean_env('RENDER_EXTERNAL_HOSTNAME')
 
