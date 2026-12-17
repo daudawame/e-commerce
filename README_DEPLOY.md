@@ -39,7 +39,7 @@
    - `ALLOWED_HOSTS` = `your-app-name.onrender.com` (optional on Render: `RENDER_EXTERNAL_HOSTNAME` is added automatically)
    - `CSRF_TRUSTED_ORIGINS` = `https://your-app-name.onrender.com` (optional on Render: derived automatically)
    - `SITE_URL` = `https://your-app-name.onrender.com` (optional on Render: derived automatically)
-   - Optional: `DB_SSLMODE`, `DB_CONN_MAX_AGE`, `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`
+   - Optional: `DB_SSLMODE`, `DB_CONN_MAX_AGE` (default `60`), `DB_CONNECT_TIMEOUT` (default `10` seconds), `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`
    - Optional diagnostics (read-only): `DIAGNOSTICS_TOKEN` = a random token. With it set, `GET /__diagnostics/?token=YOUR_TOKEN` returns DB/static health and the last logged exception traceback (secrets redacted). Leave it unset to disable the endpoint.
    - Optional email: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`, `EMAIL_NOTIFICATIONS_ENABLED` (leave the last one unset to keep email notices off)
 6. Deploy, then create an admin user using Render's Shell:
@@ -47,6 +47,34 @@
    python manage.py createsuperuser
    ```
 7. Open `/account/login/` and sign in (same page for admin and customers).
+
+## Database connectivity diagnostics
+Run this in Render Shell (or locally) to check DNS, TCP and a real Django
+connection without printing credentials:
+
+```powershell
+python manage.py db_diagnostics
+```
+
+It reports only hostname/port and results such as:
+
+```text
+DATABASE_URL_PRESENT: true
+DATABASE_HOST_PRESENT: true
+DATABASE_DNS_RESOLVED: false
+DATABASE_PORT_REACHABLE: false
+DATABASE_CONNECTION_SUCCESSFUL: false
+```
+
+If DNS resolution fails with an internal Render database hostname, the web
+service and PostgreSQL database must be in the same Render region. Either move
+the service into that region or use the database's **External Database URL**.
+Never substitute `localhost` or a hardcoded IP. The same diagnostic data is
+available (with `DIAGNOSTICS_TOKEN` set) at `/__diagnostics/`.
+
+`sslmode` from `DATABASE_URL` wins. Otherwise public Render database hosts
+(`*postgres.render.com`) use `require`, while private internal service names use
+`prefer`; override with `DB_SSLMODE` if needed.
 
 ## Static files and security
 - WhiteNoise middleware is enabled and `STATIC_ROOT` is `staticfiles/`. `collectstatic` in the build command is required by `CompressedManifestStaticFilesStorage`.

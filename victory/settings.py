@@ -127,6 +127,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sitemaps',
+    'victory',
     'store.apps.StoreConfig',
     'videos',
     'learning.apps.LearningConfig',
@@ -237,12 +238,23 @@ def _postgres_config(url):
     options = {}
     query = parse_qs(parsed.query)
     if 'sslmode' in query:
+        # Explicit URL query values always win.
         options['sslmode'] = query['sslmode'][-1]
     elif not DEBUG or IS_RENDER:
-        # Managed PostgreSQL hosts (including Render) usually require TLS.
-        sslmode = os.environ.get('DB_SSLMODE', 'require').strip()
-        if sslmode:
-            options['sslmode'] = sslmode
+        configured_sslmode = os.environ.get('DB_SSLMODE', '').strip()
+        if configured_sslmode:
+            options['sslmode'] = configured_sslmode
+        else:
+            # Render's public (*.postgres.render.com) database hosts support and
+            # expect TLS. Internal service-name hosts are private and may not
+            # offer TLS; "prefer" encrypts when available without breaking them.
+            options['sslmode'] = (
+                'require'
+                if 'postgres.render.com' in host.lower()
+                else 'prefer'
+            )
+    # Fail fast on an unreachable hostname instead of hanging a request/worker.
+    options['connect_timeout'] = _env_int('DB_CONNECT_TIMEOUT', 10)
 
     return {
         'ENGINE': 'django.db.backends.postgresql',
@@ -252,6 +264,7 @@ def _postgres_config(url):
         'HOST': host,
         'PORT': str(parsed.port or ''),
         'CONN_MAX_AGE': _env_int('DB_CONN_MAX_AGE', 60),
+        'CONN_HEALTH_CHECKS': True,
         'OPTIONS': options,
     }
 
@@ -266,9 +279,10 @@ elif IS_RENDER or not DEBUG:
     # Never silently use SQLite in production: data would be lost on redeploy.
     raise ImproperlyConfigured(
         "DATABASE_URL is required in production. On Render, copy the PostgreSQL "
-        "Internal Database URL into the DATABASE_URL environment variable "
-        "(postgres://USER:PASSWORD@HOST:5432/DBNAME). SQLite is allowed only for "
-        "local development with DEBUG=True."
+        "Internal Database URL into DATABASE_URL only when the web service is in "
+        "the same region as the database; otherwise use the External Database "
+        "URL. Format: postgres://USER:PASSWORD@HOST:5432/DBNAME. SQLite is "
+        "allowed only for local development with DEBUG=True."
     )
 else:
     DATABASES = {

@@ -8,6 +8,7 @@ from django.db import connection
 from django.http import Http404, JsonResponse
 from django.views.decorators.cache import never_cache
 
+from .db_diagnostics import collect_database_diagnostics
 from .middleware import get_last_error
 
 
@@ -101,6 +102,9 @@ def diagnostics(request):
     static['whitenoise_middleware'] = (
         'whitenoise.middleware.WhiteNoiseMiddleware' in settings.MIDDLEWARE
     )
+
+    # Safe, real DNS/port/connection facts. Credentials are never included.
+    data['database_diagnostics'] = collect_database_diagnostics()
 
     response = JsonResponse(data)
     response['Cache-Control'] = 'no-store'
