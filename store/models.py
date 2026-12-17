@@ -9,6 +9,15 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
+
+def _safe_static(path, fallback='/static/'):
+    """Resolve a static URL without letting a missing manifest cause a 500."""
+    try:
+        return static(path)
+    except Exception:
+        clean = str(path).lstrip('/')
+        return f'/static/{clean}' if clean else fallback
+
 from victory.images import (
     build_pending_variants,
     optimise_image_field,
