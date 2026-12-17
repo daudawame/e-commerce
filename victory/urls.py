@@ -12,9 +12,14 @@ from django.views.static import serve
 from learning import dashboard_views as learning_dashboard_views
 from store import dashboard_views
 from victory import views
+from victory.diagnostics import diagnostics
 from victory.sitemap import sitemaps
 
+handler404 = 'victory.error_handlers.handler404'
+handler500 = 'victory.error_handlers.handler500'
+
 urlpatterns = [
+    path('__diagnostics/', diagnostics, name='diagnostics'),
     path('favicon.ico', RedirectView.as_view(url=settings.STATIC_URL + 'images/logo-mark.svg')),
     path('health', views.health, name='health'),
     path('health/', views.health),

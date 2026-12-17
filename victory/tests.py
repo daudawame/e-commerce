@@ -3,9 +3,13 @@ import tempfile
 from io import BytesIO
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
+
+from victory.diagnostics import diagnostics
+from victory.error_handlers import handler404, handler500
+from victory.middleware import ExceptionLoggingMiddleware, get_last_error
 
 from gallery.models import GalleryCategory
 from learning.models import FAQ
@@ -142,3 +146,117 @@ class SeoAndPerformanceTests(TestCase):
         self.assertIn('id="error-name"', html)
         self.assertIn('aria-invalid="true"', html)
         self.assertIn('aria-describedby="error-name"', html)
+
+
+class EmptyContentPageTests(TestCase):
+    """Public pages must not 500 when optional content has not been created."""
+
+    def test_pages_render_without_business_or_products(self):
+        for path in (
+            reverse('store:home'),
+            reverse('store:shop'),
+            reverse('store:about'),
+            reverse('store:services'),
+            reverse('store:contact'),
+            reverse('learning:home'),
+            reverse('videos:home'),
+            reverse('robots'),
+            reverse('offline'),
+            reverse('store:login'),
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+
+
+class StaticAssetTests(TestCase):
+    def test_logo_reference_and_source_file_exist(self):
+        from django.conf import settings
+        from pathlib import Path
+
+        source = Path(settings.STATICFILES_DIRS[0]) / 'images' / 'logo-mark.svg'
+        self.assertTrue(source.is_file(), f'Missing static source: {source}')
+
+        response = self.client.get(reverse('store:home'))
+        self.assertContains(response, '/static/images/logo-mark.svg')
+
+
+@override_settings(
+    DEBUG=False,
+    DIAGNOSTICS_TOKEN='diagnostic-test-token',
+    SECRET_KEY='diagnostic-secret-key-value',
+    DATABASE_URL='postgres://user:db-password@localhost:5432/diagnostic_db',
+    MAILERS={
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {'password': 'email-password-value'},
+        }
+    },
+)
+class DiagnosticsTests(TestCase):
+    def test_diagnostics_requires_token(self):
+        with override_settings(DIAGNOSTICS_TOKEN=''):
+            self.assertEqual(self.client.get('/__diagnostics/').status_code, 404)
+        self.assertEqual(self.client.get('/__diagnostics/').status_code, 404)
+        self.assertEqual(
+            self.client.get('/__diagnostics/', {'token': 'wrong'}).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get(
+                '/__diagnostics/', headers={'X-Diagnostics-Token': 'wrong'}
+            ).status_code,
+            404,
+        )
+
+    def test_diagnostics_with_token_is_json_and_redacts_secrets(self):
+        response = self.client.get(
+            '/__diagnostics/', {'token': 'diagnostic-test-token'}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('no-store', response['Cache-Control'])
+        data = response.json()
+        self.assertIn('database', data)
+        self.assertIn('static', data)
+        self.assertIn('last_error', data)
+        self.assertNotIn('diagnostic-test-token', response.content.decode())
+        self.assertNotIn('diagnostic-secret-key-value', response.content.decode())
+        self.assertNotIn('db-password', response.content.decode())
+        self.assertNotIn('email-password-value', response.content.decode())
+
+    def test_last_error_is_logged_with_path_and_redacted(self):
+        request = RequestFactory().get('/boom')
+        middleware = ExceptionLoggingMiddleware(lambda req: None)
+        error = ValueError(
+            'failed with diagnostic-secret-key-value '
+            'postgres://user:db-password@localhost:5432/diagnostic_db '
+            'diagnostic-test-token email-password-value'
+        )
+        self.assertIsNone(middleware.process_exception(request, error))
+
+        last_error = get_last_error()
+        self.assertEqual(last_error['path'], '/boom')
+        self.assertEqual(last_error['type'], 'ValueError')
+        safe = last_error['traceback'] + last_error['message']
+        for secret in (
+            'diagnostic-secret-key-value',
+            'db-password',
+            'diagnostic-test-token',
+            'email-password-value',
+        ):
+            self.assertNotIn(secret, safe)
+        self.assertIn('***', safe)
+
+
+class ErrorHandlerTests(TestCase):
+    def test_handlers_render_generic_pages_without_context_processors(self):
+        request = RequestFactory().get('/missing')
+        cases = (
+            (handler404, 404, 'Page not found', (request, None)),
+            (handler500, 500, 'Something went wrong', (request,)),
+        )
+        for handler, status, text, args in cases:
+            with self.subTest(handler=handler.__name__):
+                response = handler(*args)
+                self.assertEqual(response.status_code, status)
+                self.assertIn(text, response.content.decode())

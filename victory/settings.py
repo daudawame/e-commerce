@@ -135,6 +135,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Log unexpected failures with a full traceback to Render's console.
+    'victory.middleware.ExceptionLoggingMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -166,6 +168,41 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'victory.wsgi.application'
+
+# Optional token for the read-only diagnostics endpoint. When unset, the
+# endpoint returns 404 and no diagnostic information is available.
+DIAGNOSTICS_TOKEN = _clean_env('DIAGNOSTICS_TOKEN')
+
+# Log application errors and request failures to stderr so Render captures a
+# full traceback. Public responses stay generic when DEBUG=False.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {name} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        'victory': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+    },
+}
 
 
 # Database

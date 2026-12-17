@@ -29,13 +29,9 @@
      (`bash build.sh` does the same if you prefer using the included script.)
    - **Start Command**
      ```
-     gunicorn victory.wsgi:application --bind 0.0.0.0:${PORT:-8000} --log-file -
+     python manage.py collectstatic --noinput && python manage.py migrate --noinput && gunicorn victory.wsgi:application --bind 0.0.0.0:${PORT:-8000} --log-file -
      ```
-     If you prefer to apply migrations at start instead of during build (for example, if the database may not be ready during build), use:
-     ```
-     python manage.py migrate --noinput && gunicorn victory.wsgi:application --bind 0.0.0.0:${PORT:-8000} --log-file -
-     ```
-     `${PORT:-8000}` is expanded by Render's shell and also works locally in bash.
+     Running `collectstatic`/`migrate` at startup guarantees the runtime uses the same files and database as the deployed process. If your Build Command already ran both successfully, this is harmless and fast. `${PORT:-8000}` is expanded by Render's shell and also works locally in bash.
 5. Set environment variables in Render (no quotes around values):
    - `SECRET_KEY` = a long random secret (for example, output of `python -c "import secrets; print(secrets.token_urlsafe(50))"`)
    - `DEBUG` = `False`
@@ -44,6 +40,7 @@
    - `CSRF_TRUSTED_ORIGINS` = `https://your-app-name.onrender.com` (optional on Render: derived automatically)
    - `SITE_URL` = `https://your-app-name.onrender.com` (optional on Render: derived automatically)
    - Optional: `DB_SSLMODE`, `DB_CONN_MAX_AGE`, `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`
+   - Optional diagnostics (read-only): `DIAGNOSTICS_TOKEN` = a random token. With it set, `GET /__diagnostics/?token=YOUR_TOKEN` returns DB/static health and the last logged exception traceback (secrets redacted). Leave it unset to disable the endpoint.
    - Optional email: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`, `EMAIL_NOTIFICATIONS_ENABLED` (leave the last one unset to keep email notices off)
 6. Deploy, then create an admin user using Render's Shell:
    ```
