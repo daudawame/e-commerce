@@ -10,7 +10,9 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import logging
 import os
+import socket
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -269,26 +271,89 @@ def _postgres_config(url):
     }
 
 
+ALLOW_SQLITE_FALLBACK = _env_flag('ALLOW_SQLITE_FALLBACK', False)
+SQLITE_FALLBACK_PATH = _clean_env('SQLITE_FALLBACK_PATH') or str(
+    BASE_DIR / 'emergency.sqlite3'
+)
+IS_SQLITE_FALLBACK = False
+SQLITE_FALLBACK_REASON = ''
+
+
+def _dns_resolves(url):
+    """Return True only when the URL's PostgreSQL host resolves via DNS."""
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname or ''
+        if not host:
+            return False
+        socket.getaddrinfo(
+            host, parsed.port or 5432, type=socket.SOCK_STREAM
+        )
+        return True
+    except Exception:
+        return False
+
+
+def _use_sqlite_fallback(url):
+    """Only an explicit opt-in may switch production to emergency SQLite."""
+    if not ALLOW_SQLITE_FALLBACK:
+        return False
+    if not url:
+        return True
+    return not _dns_resolves(url)
+
+
 _database_url = _clean_env('DATABASE_URL')
 if _database_url.lower() in {'sqlite', 'sqlite3', 'none', 'null'}:
     _database_url = ''
 
 if _database_url:
-    DATABASES = {'default': _postgres_config(_database_url)}
+    if _use_sqlite_fallback(_database_url):
+        IS_SQLITE_FALLBACK = True
+        SQLITE_FALLBACK_REASON = 'database_host_did_not_resolve'
+        parsed_host = urlparse(_database_url).hostname or '<unknown>'
+        logging.getLogger('victory.database').warning(
+            "PostgreSQL host %s did not resolve; ALLOW_SQLITE_FALLBACK=true so "
+            "using emergency SQLite at %s. This database is EMPTY and stored on "
+            "ephemeral Render disk. Fix DATABASE_URL and remove this fallback.",
+            parsed_host,
+            SQLITE_FALLBACK_PATH,
+        )
+    else:
+        DATABASES = {'default': _postgres_config(_database_url)}
 elif IS_RENDER or not DEBUG:
-    # Never silently use SQLite in production: data would be lost on redeploy.
-    raise ImproperlyConfigured(
-        "DATABASE_URL is required in production. On Render, copy the PostgreSQL "
-        "Internal Database URL into DATABASE_URL only when the web service is in "
-        "the same region as the database; otherwise use the External Database "
-        "URL. Format: postgres://USER:PASSWORD@HOST:5432/DBNAME. SQLite is "
-        "allowed only for local development with DEBUG=True."
-    )
+    if _use_sqlite_fallback(''):
+        IS_SQLITE_FALLBACK = True
+        SQLITE_FALLBACK_REASON = 'database_url_missing'
+        logging.getLogger('victory.database').warning(
+            "DATABASE_URL is missing; ALLOW_SQLITE_FALLBACK=true so using "
+            "emergency SQLite at %s. This database is EMPTY and stored on "
+            "ephemeral Render disk. Set DATABASE_URL and remove this fallback.",
+            SQLITE_FALLBACK_PATH,
+        )
+    else:
+        # Never silently use SQLite in production: data would be lost on redeploy.
+        raise ImproperlyConfigured(
+            "DATABASE_URL is required in production. On Render, copy the PostgreSQL "
+            "Internal Database URL into DATABASE_URL only when the web service is in "
+            "the same region as the database; otherwise use the External Database "
+            "URL. Format: postgres://USER:PASSWORD@HOST:5432/DBNAME. SQLite is "
+            "allowed only for local development with DEBUG=True, or when "
+            "ALLOW_SQLITE_FALLBACK=true is set explicitly as an emergency measure."
+        )
 else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
+if IS_SQLITE_FALLBACK:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': SQLITE_FALLBACK_PATH,
         }
     }
 

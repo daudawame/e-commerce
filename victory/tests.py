@@ -8,6 +8,7 @@ from django.urls import reverse
 from PIL import Image
 
 from victory.db_diagnostics import collect_database_diagnostics
+from victory.settings import _dns_resolves
 from victory.diagnostics import diagnostics
 from victory.error_handlers import handler404, handler500
 from victory.middleware import ExceptionLoggingMiddleware, get_last_error
@@ -268,6 +269,14 @@ class DiagnosticsTests(TestCase):
         ):
             self.assertNotIn(secret, safe)
         self.assertIn('***', safe)
+
+
+class SqliteFallbackTests(TestCase):
+    def test_dns_resolution_check_uses_real_results(self):
+        self.assertFalse(
+            _dns_resolves('postgres://u:p@nonexistent.invalid:5432/db')
+        )
+        self.assertTrue(_dns_resolves('postgres://u:p@localhost:5432/db'))
 
 
 class DatabaseDiagnosticsCommandTests(TestCase):

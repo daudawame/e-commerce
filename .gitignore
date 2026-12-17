@@ -2,5 +2,6 @@ staticfiles/
 __pycache__/
 *.py[cod]
 db.sqlite3
+emergency.sqlite3
 _db.sqlite3
 _missing_staticfiles/

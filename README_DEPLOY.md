@@ -76,6 +76,34 @@ available (with `DIAGNOSTICS_TOKEN` set) at `/__diagnostics/`.
 (`*postgres.render.com`) use `require`, while private internal service names use
 `prefer`; override with `DB_SSLMODE` if needed.
 
+### Emergency SQLite fallback (opt-in only)
+
+PostgreSQL remains the production database. If DNS resolution for the
+`DATABASE_URL` host fails, you can explicitly allow an emergency fallback:
+
+```text
+ALLOW_SQLITE_FALLBACK = true
+```
+
+Optional:
+
+```text
+SQLITE_FALLBACK_PATH = /path/to/emergency.sqlite3
+```
+
+When active, Django logs a loud warning and uses a **brand-new empty SQLite
+database** stored on Render's ephemeral disk. Existing orders, customers and
+products are **not** migrated into it, and the file can disappear on redeploy or
+restart. This is only a temporary way to keep pages rendering while you fix
+`DATABASE_URL`; remove `ALLOW_SQLITE_FALLBACK` as soon as PostgreSQL resolves.
+
+`python manage.py db_diagnostics` reports:
+
+```text
+SQLITE_FALLBACK_ACTIVE: True
+SQLITE_FALLBACK_REASON: database_host_did_not_resolve
+```
+
 ## Static files and security
 - WhiteNoise middleware is enabled and `STATIC_ROOT` is `staticfiles/`. `collectstatic` in the build command is required by `CompressedManifestStaticFilesStorage`.
 - `SECURE_PROXY_SSL_HEADER` is set for Render's TLS proxy. With `DEBUG=False`, secure session/CSRF cookies are enabled, HTTPS redirect is on by default on Render, and HSTS is opt-in via `SECURE_HSTS_SECONDS`.

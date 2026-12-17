@@ -79,6 +79,12 @@ def collect_database_diagnostics(
     result = {
         'DATABASE_URL_PRESENT': bool(raw_url),
         'DATABASE_ENGINE': config.get('ENGINE', ''),
+        'SQLITE_FALLBACK_ACTIVE': bool(
+            getattr(settings, 'IS_SQLITE_FALLBACK', False)
+        ),
+        'SQLITE_FALLBACK_REASON': getattr(
+            settings, 'SQLITE_FALLBACK_REASON', ''
+        ),
         'DATABASE_HOST_PRESENT': bool(host),
         'DATABASE_HOST': host,
         'DATABASE_PORT': str(port or ''),
