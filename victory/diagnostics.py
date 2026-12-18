@@ -55,10 +55,6 @@ def diagnostics(request):
     data = {
         'debug': settings.DEBUG,
         'is_render': getattr(settings, 'IS_RENDER', False),
-        'sqlite_fallback_active': bool(
-            getattr(settings, 'IS_SQLITE_FALLBACK', False)
-        ),
-        'sqlite_fallback_reason': getattr(settings, 'SQLITE_FALLBACK_REASON', ''),
         'database': {},
         'static': {},
         'last_error': get_last_error(),

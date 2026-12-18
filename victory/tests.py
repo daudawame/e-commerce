@@ -8,7 +8,6 @@ from django.urls import reverse
 from PIL import Image
 
 from victory.db_diagnostics import collect_database_diagnostics
-from victory.settings import _dns_resolves
 from victory.diagnostics import diagnostics
 from victory.error_handlers import handler404, handler500
 from victory.middleware import ExceptionLoggingMiddleware, get_last_error
@@ -187,7 +186,6 @@ class StaticAssetTests(TestCase):
     DEBUG=False,
     DIAGNOSTICS_TOKEN='diagnostic-test-token',
     SECRET_KEY='diagnostic-secret-key-value',
-    DATABASE_URL='postgres://user:db-password@localhost:5432/diagnostic_db',
     MAILERS={
         'default': {
             'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
@@ -222,37 +220,22 @@ class DiagnosticsTests(TestCase):
         self.assertIn('static', data)
         self.assertIn('last_error', data)
         self.assertIn('database_diagnostics', data)
-        self.assertIn('DATABASE_DNS_RESOLVED', data['database_diagnostics'])
+        self.assertIn('DATABASE_CONNECTION_SUCCESSFUL', data['database_diagnostics'])
         self.assertNotIn('diagnostic-test-token', response.content.decode())
         self.assertNotIn('diagnostic-secret-key-value', response.content.decode())
-        self.assertNotIn('db-password', response.content.decode())
         self.assertNotIn('email-password-value', response.content.decode())
 
-    def test_database_diagnostics_are_credential_safe(self):
-        data = collect_database_diagnostics(
-            database_url=(
-                'postgres://diagnostic-user:diagnostic-db-password@'
-                'nonexistent.invalid:5432/diagnostic_db'
-            ),
-            check_connection=False,
-        )
-        self.assertTrue(data['DATABASE_URL_PRESENT'])
-        self.assertEqual(data['DATABASE_HOST'], 'nonexistent.invalid')
-        self.assertEqual(data['DATABASE_PORT'], '5432')
-        self.assertFalse(data['DATABASE_DNS_RESOLVED'])
-        self.assertFalse(data['DATABASE_PORT_REACHABLE'])
+    def test_database_diagnostics_reports_sqlite(self):
+        data = collect_database_diagnostics(check_connection=False)
+        self.assertEqual(data['DATABASE_ENGINE'], 'django.db.backends.sqlite3')
+        self.assertTrue(data['DATABASE_NAME'])
         self.assertFalse(data['DATABASE_CONNECTION_SUCCESSFUL'])
-        rendered = str(data)
-        self.assertNotIn('diagnostic-user', rendered)
-        self.assertNotIn('diagnostic-db-password', rendered)
-        self.assertNotIn('diagnostic_db', rendered)
 
     def test_last_error_is_logged_with_path_and_redacted(self):
         request = RequestFactory().get('/boom')
         middleware = ExceptionLoggingMiddleware(lambda req: None)
         error = ValueError(
             'failed with diagnostic-secret-key-value '
-            'postgres://user:db-password@localhost:5432/diagnostic_db '
             'diagnostic-test-token email-password-value'
         )
         self.assertIsNone(middleware.process_exception(request, error))
@@ -263,20 +246,11 @@ class DiagnosticsTests(TestCase):
         safe = last_error['traceback'] + last_error['message']
         for secret in (
             'diagnostic-secret-key-value',
-            'db-password',
             'diagnostic-test-token',
             'email-password-value',
         ):
             self.assertNotIn(secret, safe)
         self.assertIn('***', safe)
-
-
-class SqliteFallbackTests(TestCase):
-    def test_dns_resolution_check_uses_real_results(self):
-        self.assertFalse(
-            _dns_resolves('postgres://u:p@nonexistent.invalid:5432/db')
-        )
-        self.assertTrue(_dns_resolves('postgres://u:p@localhost:5432/db'))
 
 
 class DatabaseDiagnosticsCommandTests(TestCase):
@@ -289,10 +263,8 @@ class DatabaseDiagnosticsCommandTests(TestCase):
         call_command('db_diagnostics', stdout=out)
         text = out.getvalue()
         for key in (
-            'DATABASE_URL_PRESENT',
-            'DATABASE_HOST_PRESENT',
-            'DATABASE_DNS_RESOLVED',
-            'DATABASE_PORT_REACHABLE',
+            'DATABASE_ENGINE',
+            'DATABASE_NAME',
             'DATABASE_CONNECTION_SUCCESSFUL',
         ):
             self.assertIn(f'{key}:', text)
